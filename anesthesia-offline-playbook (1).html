@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Anesthesia Offline Playbook | Ezzadeen Al Kaiati ©️ MSc</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #0284c7;
+      --accent-soft: #38bdf8;
+      --warn-bg: #291d0c;
+      --warn-border: #f59e0b;
+      --ok: #10b981;
+      --red: #f87171;
+    }
+    .or-mode {
+      --bg: #000000;
+      --panel: #090d16;
+      --card: #111827;
+      --border: #475569;
+      --text: #ffffff;
+      --muted: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand strong { font-size: 1.05rem; }
+    .brand small { color: var(--muted); font-size: 0.8rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+    input[type="search"] { cursor: text; min-width: 210px; }
+    button.primary { background: var(--accent); border-color: var(--accent-soft); color: #fff; font-weight: 600; }
+    .layout { display: grid; grid-template-columns: 310px 1fr; min-height: calc(100vh - 76px); }
+    aside {
+      background: var(--panel);
+      border-inline-end: 1px solid var(--border);
+      padding: 12px;
+    }
+    .proc-btn {
+      width: 100%;
+      text-align: start;
+      padding: 10px 12px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .proc-btn b { display: block; font-weight: 600; font-size: 0.95rem; }
+    .proc-btn small { display: block; color: var(--muted); font-size: 0.75rem; }
+    .proc-btn.active { background: var(--accent); border-color: var(--accent-soft); color: #fff; }
+    .proc-btn.active small { color: rgba(255,255,255,0.85); }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    main { padding: 20px; max-width: 1040px; width: 100%; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 1.05rem; color: var(--accent-soft); }
+    .warn { background: var(--warn-bg); border-color: var(--warn-border); }
+    .warn h3 { color: #fbbf24; }
+    h2.ptitle { margin: 0 0 4px; font-size: 1.45rem; }
+    .cat-line { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; align-items: center; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; padding: 3px 10px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--accent-soft); white-space: nowrap;
+    }
+    .chip.warn { background: rgba(245, 158, 11, 0.1); color: #fbbf24; border-color: rgba(245,158,11,.4); }
+    .chip.red  { background: rgba(239, 68, 68, 0.12); color: var(--red); border-color: rgba(239,68,68,.4); }
+    .chip.ok   { background: rgba(16, 185, 129, 0.12); color: #34d399; border-color: rgba(16,185,129,.4); }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .timer-box { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .timer-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.4rem; font-weight: 700; color: var(--ok);
+      min-width: 70px; text-align: center;
+    }
+    .steps-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .step {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: rgba(15, 23, 42, 0.4);
+      cursor: pointer; transition: border-color .15s;
+    }
+    .step:hover { border-color: var(--accent-soft); }
+    .step input { width: 18px; height: 18px; margin-top: 3px; flex-shrink: 0; accent-color: var(--ok); }
+    .step-num {
+      flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--accent); color: #fff; display: flex;
+      align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; margin-top: 1px;
+    }
+    .step-body { display: flex; flex-direction: column; min-width: 0; }
+    .step-body strong { margin-bottom: 3px; }
+    .step.done { opacity: 0.75; border-color: var(--ok); }
+    .step.done .step-num { background: var(--ok); }
+    .step.done strong { text-decoration: line-through; text-decoration-color: rgba(16,185,129,.6); }
+    table.nums { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    table.nums th, table.nums td { border: 1px solid var(--border); padding: 8px 10px; text-align: start; vertical-align: top; }
+    table.nums th { background: rgba(56, 189, 248, 0.1); color: var(--accent-soft); font-weight: 600; }
+    .comp-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: rgba(15, 23, 42, 0.35); }
+    .comp-item b { color: var(--red); }
+    .comp-item .freq { font-size: 0.78rem; color: #fbbf24; margin-inline-start: 6px; }
+    .comp-item .mgmt { display: block; margin-top: 4px; }
+    .meta-list { margin: 0; padding-inline-start: 18px; }
+    .meta-list li { margin-bottom: 8px; }
+    .svg-wrap { background: #070d19; border: 1px solid var(--border); border-radius: 10px; padding: 10px; overflow: hidden; }
+    .svg-wrap svg { display: block; width: 100%; height: auto; }
+    .diagram-cap { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .disclaimer { font-size: 0.85rem; color: var(--muted); }
+    .abs { border-inline-start: 4px solid var(--red); padding-inline-start: 10px; }
+    .rel { border-inline-start: 4px solid var(--warn-border); padding-inline-start: 10px; }
+    .hint-sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 8px; }
+    footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+    .or-mode main { font-size: 1.12rem; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { border-inline-end: none; border-bottom: 1px solid var(--border); }
+    }
+    @media print {
+      header, aside, footer, .actions-row, .toolbar, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .layout { display: block; }
+      main { max-width: 100%; padding: 0; }
+      .card, .step, .comp-item { border-color: #bbb; background: #fff; break-inside: avoid; }
+      .card h3 { color: #0c4a6e !important; }
+      .warn { background: #fff7ed !important; border-color: #d97706 !important; }
+      .warn h3 { color: #92400e !important; }
+      table.nums th { background: #eef7ff; color: #0c4a6e; }
+      .chip { border-color: #999; color: #333; background: #fff; }
+      .svg-wrap { background: #fff; }
+      .svg-wrap text { fill: #111 !important; }
+      .step { background: #fff; }
+      .step-num { background: #0284c7 !important; color: #fff !important; }
+      .comp-item b { color: #b91c1c; }
+      .comp-item .freq { color: #92400e; }
+    }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <strong id="appTitle">دليل التخدير التفاعلي (أوف لاين)</strong>
+      <small id="appSub">تخزين محلي كامل • بدون إنترنت • للتدريب والمراجعة السريرية</small>
+    </div>
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="بحث: CVC, Tuohy, Pneumothorax..." />
+      <button id="langBtn" data-action="lang">EN / AR</button>
+      <button id="orBtn" data-action="or">OR Mode</button>
+      <button id="printBtn" data-action="print">طباعة</button>
+      <button id="exportBtn" data-action="export">تصدير JSON</button>
+      <button id="resetBtn" data-action="reset">تصفير القوائم</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sideNav"></aside>
+    <main id="mainView"></main>
+  </div>
+
+  <footer>
+    <span>Ezzadeen Al Kaiati ©️ MSc — Anesthesia Offline Playbook</span>
+    <span id="footNote">تأكيد المراجعة البشرية والبروتوكول المحلي إلزامي قبل التطبيق السريري</span>
+  </footer>
+
+  <script>
+/* ============ PROCEDURE DATA ============ */
+const DATA = [
+{
+  id: "tracheostomy",
+  cat: { ar: "مجرى الهواء / العناية المركزة", en: "Airway / ICU" },
+  t: { ar: "فغر الرغامى (Tracheostomy)", en: "Tracheostomy" },
+  kw: ["tracheostomy", "PDT", "percutaneous", "Ciaglia", "Blue Rhino", "فغر", "رغامى", "برزخ درقي", "كفة", "stoma"],
+  overview: {
+    ar: "إنشاء مجرى هواء جراحي مباشر من مقدمة الرقبة إلى الرغامى، إما عبر الجلد (PDT - Percutaneous Dilatational Tracheostomy) بوجود التخدير والبرونكوسكوب، أو جراحياً مفتوحاً. يُنفَّذ عادة عند توقع استمرار التهوية الميكانيكية أكثر من 10–14 يوماً، أو لحماية مجرى الهواء أو تنظيف الإفرازات.",
+    en: "Surgical airway created from the anterior neck into the trachea, either percutaneous (PDT) with anesthesia and bronchoscopic guidance, or open surgical. Typically performed when mechanical ventilation is expected beyond 10–14 days, or for airway protection and secretion management."
+  },
+  indications: {
+    ar: [
+      "تهوية ميكانيكية متوقعة الاستمرار أكثر من 10–14 يوماً (فشل فطام متوقع)",
+      "انسداد مجرى الهواء العلوي: ورم، وذمة، رضّ، تشوه",
+      "حماية مجرى الهواء من الطمع: ضعف وعي/بلع مستمر",
+      "تسهيل شفط الإفرازات والعناية الرئوية المطولة",
+      "تقليل العمل التنفسي وتحسين راحة المريض مقارنة بالأنبوب الحنجري"
+    ],
+    en: [
+      "Mechanical ventilation expected beyond 10–14 days (anticipated weaning failure)",
+      "Upper airway obstruction: tumor, edema, trauma, deformity",
+      "Airway protection from aspiration: persistent impaired consciousness/swallowing",
+      "Facilitation of prolonged pulmonary toilet and secretion clearance",
+      "Reduced work of breathing and improved comfort versus ETT"
+    ]
+  },
+  contra: {
+    abs: {
+      ar: [
+        "عدوى نشطة أو تخرشر واسع في مقدمة الرقبة (نسبة لـ PDT)",
+        "عدم استقرار فقرات العنق أو رضّ عنقي غير مثبت",
+        "اضطراب تخثر غير مصحح وفق سياسة المؤسسة (عادة PLT ≥ 80×10⁹/L و INR ≤ 1.5)",
+        "عدم القدرة على تحديد الرغامى بأمان (تشريح مشوه بلا بديل جراحي)"
+      ],
+      en: [
+        "Active extensive infection/induration of the anterior neck (relative to PDT)",
+        "Unstable cervical spine or unfixated cervical trauma",
+        "Uncorrected coagulopathy per institutional policy (typically PLT ≥ 80×10⁹/L and INR ≤ 1.5)",
+        "Inability to identify the trachea safely (distorted anatomy without surgical alternative)"
+      ]
+    },
+    rel: {
+      ar: [
+        "سمنة مفرطة/رقبة قصيرة: يتطلب برونكوسكوب ومشغّلاً متمرساً",
+        "PEEP مرتفع أو حاجة FiO2 عالية غير محتملة مع انقطاع التهوية",
+        "جراحة أو إشعاع سابق في الرقبة",
+        "نزف نشط من المسار أو وعي غير مستقر"
+      ],
+      en: [
+        "Morbid obesity / short neck: requires bronchoscopy and an experienced operator",
+        "High PEEP or high FiO2 requirement not tolerating apneic intervals",
+        "Prior neck surgery or radiotherapy",
+        "Active bleeding from the site or unstable airway"
+      ]
+    }
+  },
+  anatomy: {
+    ar: [
+      "الغضروف الحلقي: آخر غضروف كامل الحلقة؛ المرجع العلوي — إيذاؤه يسبب تضيقاً تحت حلقي",
+      "برزخ الغدة الدرقية: يغطي غالباً الحلقتين 2–3؛ يُربط أو يُفصل مع إيقاف النزف",
+      "الحلقات الرغامية 2–3: موقع الفغر المعياري للبالغين",
+      "الشريان العديم (البراكيفيالي): يجري خلف الحلقة الرابعة وأدنى عند الرقبة القصيرة؛ نزفه المتأخر (ناسور) خاطف",
+      "المريء والفقرات العنقية خلفياً: مسار الثقب الكاذب الخلفي عند الدفع غير المنضبط",
+      "العضلات تحت اللامية: تُفصل على خط الوسط بعد العضلة البلعومية الجلدية"
+    ],
+    en: [
+      "Cricoid cartilage: the last complete ring; upper landmark — injury causes subglottic stenosis",
+      "Thyroid isthmus: overlies rings 2–3; ligated or divided with hemostasis",
+      "Tracheal rings 2–3: standard adult insertion site",
+      "Innominate (brachiocephalic) artery: runs below ring 4 in short necks; late fistulous bleeding is catastrophic",
+      "Esophagus and cervical spine posteriorly: route of posterior false passage with uncontrolled force",
+      "Strap muscles: separated midline after dividing platysma"
+    ]
+  },
+  equip: {
+    ar: [
+      "طقم PDT كامل (Blue Rhino أو ما يعادله) أو طقم جراحي مفتوح",
+      "برونكوسكوب مرن مع مصدر ضوء وغطاء معقم (قائد المنظار)",
+      "أنابيب فغر رغامي بمقاسات احتياطية (6.0–8.0) مع كفة ومقدمة مميّزة",
+      "مراقبة كاملة: ECG, SpO2, EtCO2, ضغط (NIBP/IBP)",
+      "مصدر O2 100% + شفط جار + كيس تهوية احتياطي",
+      "ليدوكايين 1–2% موضعي + Chlorhexidine للتعقيم",
+      "خيوط تثبيت/أربطة + شاش وضماد ضاغط جاهز"
+    ],
+    en: [
+      "Complete PDT kit (Blue Rhino or equivalent) or open surgical set",
+      "Flexible bronchoscope with light source and sterile cover (scope operator)",
+      "Tracheostomy tubes in backup sizes (6.0–8.0) with cuff and obturator",
+      "Full monitoring: ECG, SpO2, EtCO2, pressure (NIBP/IBP)",
+      "100% O2 source, working suction, and backup ventilation circuit",
+      "Local lidocaine 1–2% + chlorhexidine antiseptic",
+      "Securing sutures/ties + gauze and pressure dressing ready"
+    ]
+  },
+  numbers: [
+    { k: { ar: "مقاس الأنبوب للبالغين", en: "Adult tube size" }, v: { ar: "6.0–8.0 mm ID (عادة 7.0–7.5)", en: "6.0–8.0 mm ID (usually 7.0–7.5)" }, n: { ar: "أصغر مقاس يحقق التهوية يقلل التضيق لاحقاً", en: "Smallest adequate size reduces later stenosis" } },
+    { k: { ar: "موقع الفغر", en: "Insertion site" }, v: { ar: "بين الحلقتين الرغاميتين 2–3", en: "Between tracheal rings 2–3" }, n: { ar: "تحت الغضروف الحلقي؛ لا يُفغر عبر الحلقي نفسه", en: "Below the cricoid; never through the cricoid itself" } },
+    { k: { ar: "ضغط الكفة", en: "Cuff pressure" }, v: { ar: "20–30 cmH2O (≤ 30)", en: "20–30 cmH2O (≤ 30)" }, n: { ar: "فحص كل 8 ساعات لتقليل نقص تروية المخاطية", en: "Check every 8 h to reduce mucosal ischemia" } },
+    { k: { ar: "أول تغيير للأنبوب", en: "First tube change" }, v: { ar: "≥ 7–10 أيام", en: "≥ 7–10 days" }, n: { ar: "قبل انضاج الفوهة: الإزاحة تعني مساراً كاذباً محتملاً", en: "Before stoma maturation: displacement risks a false passage" } },
+    { k: { ar: "عتبات التخثر الشائعة", en: "Common coagulation thresholds" }, v: { ar: "PLT ≥ 80×10⁹/L، INR ≤ 1.5", en: "PLT ≥ 80×10⁹/L, INR ≤ 1.5" }, n: { ar: "سياسة المؤسسة هي المرجع النهائي", en: "Institutional policy is the final reference" } },
+    { k: { ar: "الفوهة الجاهزة", en: "Stoma maturation" }, v: { ar: "7–10 أيام", en: "7–10 days" }, n: { ar: "أي إزاحة قبلها تستدعي استعادة عبر المسار الجراحي", en: "Displacement before then requires surgical-track replacement" } }
+  ],
+  steps: [
+    { t: { ar: "التحضير وتوزيع الأدوار", en: "Preparation and role assignment" }, d: { ar: "جلسة Time-out: من يقود المنظار، من يسحب الأنبوب الحنجري، من يهوّي بعد الإدخال. مراجعة التخثر والموافقة وتوافر عربة الطوارئ.", en: "Time-out: who scopes, who withdraws the ETT, who ventilates after insertion. Review coagulation, consent, and crash-cart availability." } },
+    { t: { ar: "تهوية قصوى وضبط الأنبوب الحنجري", en: "Maximal ventilation and ETT adjustment" }, d: { ar: "FiO2 100%، سحب الأنبوب الحنجري حتى بقاء الكفة أسفل الحبال الصوتية مباشرة للحفاظ على الإحكام مع توفير الرؤية. أوقف الكي الكهربائي قرب مجرى الهواء.", en: "FiO2 100%; withdraw the ETT until the cuff sits just below the vocal cords to maintain seal while preserving visualization. Stop diathermy near the airway." } },
+    { t: { ar: "تعقيم وتخدير موضعي", en: "Asepsis and local anesthesia" }, d: { ar: "تعقيم واسع بـ Chlorhexidine، حقن ليدوكايين 1–2% تحت الجلد على طول المسار وحول المنطقة المقررة للفغر.", en: "Wide chlorhexidine prep; infiltrate lidocaine 1–2% subcutaneously along the track and around the planned site." } },
+    { t: { ar: "تحديد الموقع وتأكيد المنتصف", en: "Site identification and midline confirmation" }, d: { ar: "برونكوسكوب لتأكيد موقع الثقب (الحلقة 2–3) وأن الإبرة تدخل بمنتصف الرغامى، مع شفط الدم من مجرى الرؤية عند الحاجة.", en: "Bronchoscopy to confirm the puncture site (rings 2–3) and that the needle enters the trachea midline; suction blood from the view as needed." } },
+    { t: { ar: "إبرة بحث وسلك دليل", en: "Seeking needle and guidewire" }, d: { ar: "إدخال الإبرة مع سحب هواء في المحقنة تأكيداً لدخول الرغامى، ثم تمرير السلك الدليل بلا مقاومة وتأكيد مساره بالمنظار.", en: "Insert the needle with air aspiration in the syringe confirming tracheal entry, then pass the guidewire without resistance and confirm its course endoscopically." } },
+    { t: { ar: "التوسيع المتدرج", en: "Gradual dilatation" }, d: { ar: "توسيع المفرّم ثم الموسّع الرئيسي تحت رؤية مستمرة مع تهوية متقطعة قصيرة، بلا دفع عنيف لتفادي إصابة الجدار الخلفي.", en: "Dilate the stoma then the main dilator under continuous vision with brief intermittent ventilation, avoiding forceful push to protect the posterior wall." } },
+    { t: { ar: "إدخال أنبوب الفغر", en: "Tracheostomy tube insertion" }, d: { ar: "سحب الأنبوب الحنجري جزئياً أو كاملاً حسب الخطة المتفق عليها، وإدخال أنبوب الفغر فوق السلك باتجاه القصدرة بلا مقاومة.", en: "Withdraw the ETT partially or fully per the agreed plan, and advance the tracheostomy tube over the wire toward the carina without resistance." } },
+    { t: { ar: "التأكيد والتثبيت والتوثيق", en: "Confirmation, securing, documentation" }, d: { ar: "موجة EtCO2 مستمرة + رؤية المنظار للأنبوب داخل الرغامى + تناظر صدري. نفخ الكفة، تثبيت بخياطة وأربطة، توثيق العلامة عند الجلد وضغط الكفة.", en: "Persistent EtCO2 waveform + endoscopic view of the tube within the trachea + chest symmetry. Inflate the cuff, secure with sutures and ties, document the skin mark and cuff pressure." } }
+  ],
+  complica: [
+    { n: { ar: "نزف من البرزخ أو الأوعية الوريدية", en: "Isthmus or venous bleeding" }, f: { ar: "شائع نسبياً", en: "Relatively common" }, m: { ar: "ضغط مباشر، ربط جراحي، مراقبة الصرفة؛ التصوير عند الاستمرار", en: "Direct pressure, surgical ligation, monitoring drainage; image if persistent" } },
+    { n: { ar: "مسار كاذب (خلفي أو أمامي)", en: "False passage (posterior/anterior)" }, f: { ar: "خطورة فورية", en: "Immediate danger" }, m: { ar: "لا تهوية قبل تأكيد EtCO2+منظار؛ استعادة المسار الصحيح فوراً", en: "No ventilation before EtCO2+scope confirmation; restore correct track immediately" } },
+    { n: { ar: "فقدان مجرى الهواء أثناء التحويل", en: "Airway loss during exchange" }, f: { ar: "الخطر الأكبر", en: "Greatest hazard" }, m: { ar: "خطة استعادة محددة مسبقاً: أنبوب حنجري/كمام حنجري وO2 100% وجراحة جاهزة", en: "Pre-agreed rescue plan: ETT/LMA, 100% O2, surgery on standby" } },
+    { n: { ar: "إزاحة مبكرة للأنبوب (< 7 أيام)", en: "Early accidental decannulation (< 7 days)" }, f: { ar: "متوسط الخطورة", en: "Moderate risk" }, m: { ar: "لا يُعاد عبر الجلد في فوهة غير منضجة؛ يستعاد عبر مسار جراحي/بالمنظار", en: "Do not re-insert percutaneously through an immature stoma; replace via surgical/visualized track" } },
+    { n: { ar: "استرواح صدر / انتفاخ تحت الجلد", en: "Pneumothorax / subcutaneous emphysema" }, f: { ar: "غير شائع", en: "Uncommon" }, m: { ar: "تصوير صدري عند الشك؛ تدبير حسب الحجم والاستقرار", en: "Chest imaging when suspected; manage per size and stability" } },
+    { n: { ar: "تضيق رغامي متأخر", en: "Late tracheal stenosis" }, f: { ar: "مضاعفة متأخرة", en: "Late complication" }, m: { ar: "تجنب إيذاء الغضروف الحلقي، مقاس مناسب، ضغط كفة مضبوط، متابعة تنظير عند الأعراض", en: "Avoid cricoid injury, appropriate size, controlled cuff pressure, endoscopic follow-up if symptomatic" } },
+    { n: { ar: "ناسور رغامي-عديم أو رغامي-مريئي", en: "Tracheo-innominate / tracheo-esophageal fistula" }, f: { ar: "نادر لكنه خاطف", en: "Rare but catastrophic" }, m: { ar: "نزف مزمن/شفط يعلو/صعوبة بلع = استقصاء فوري (منظار وتصوير) وجراحة", en: "Chronic bleeding, gushing on suction, dysphagia = urgent work-up (scope/imaging) and surgery" } }
+  ],
+  red: {
+    ar: "أي فقدان لموجة EtCO2 بعد الإدخال أو هبوط SpO2 سريع = الأنبوب خارج الرغامى أو منزاح: أوقف التهوية فوراً، أعِد الأنبوب الحنجري إن لم يُسحب بالكامل، وكمّم بالكيس تحت O2 100% أثناء استعادة المسار بمنظار. لا تُكرر التهوية عبر مسار غير مؤكد — الثبات على هذا القاعدة يمنع كوارث NAP4 الكلاسيكية.",
+    en: "Loss of EtCO2 after insertion or rapid SpO2 drop = tube outside or displaced from the trachea: stop ventilation immediately, re-insert the ETT if not fully withdrawn, and bag with 100% O2 while restoring the track under bronchoscopy. Never ventilate through an unconfirmed track — this rule prevents the classic NAP4 catastrophes."
+  },
+  pearls: {
+    ar: [
+      "البرونكوسكوب ليس ترفاً: يرفع الأمان ويكشف الإزاحة الجانبية والجدار الخلفي قبل الإيذاء",
+      "خطط كل خطوة قبل أول انقطاع للتهوية؛ الزمن اللامخطط هو مصدر الحادثة",
+      "تجنب الفغر عند الحلقة الرابعة وأدنى: خطر الشريان العديم يزداد",
+      "وثّق علامة العمق عند الجلد وضغط الكفة في السجل — أساس العناية اللاحقة"
+    ],
+    en: [
+      "Bronchoscopy is not optional: it improves safety and reveals lateral displacement and the posterior wall before injury",
+      "Plan every step before the first apneic interval; unplanned time is the source of incidents",
+      "Avoid perforating ring 4 or below: innominate artery risk increases",
+      "Document the skin-level mark and cuff pressure — the basis of subsequent care"
+    ]
+  },
+  refs: {
+    ar: "أساس مرجعي: إرشادات DAS/ICS لإجراءات الرغامى في العناية المركزة، تقرير NAP4، Morgan & Mikhail's Clinical Anesthesiology. يؤكد المراجع المحلية قبل التطبيق.",
+    en: "Reference base: DAS/ICS tracheostomy guidance for ICU, NAP4 report, Morgan & Mikhail's Clinical Anesthesiology. Confirm with local protocols before clinical use."
+  }
+}
+];
+DATA.push(
+{
+  id: "cricothyroidectomy",
+  cat: { ar: "وصول أمامي طارئ / FONA", en: "Emergency Front-of-Neck Access" },
+  t: { ar: "شق الغشاء الحلقي الدرقي (Cricothyroidotomy / FONA)", en: "Cricothyroidotomy (FONA)" },
+  kw: ["CICO", "FONA", "cricothyroidotomy", "cricothyrotomy", "scalpel", "bougie", "Ravussin", "jet ventilation", "CICO", "طارئ", "غشاء حلقي درقي", "بوجي", "نفخ رغامي"],
+  overview: {
+    ar: "الوصول الأمامي العاجل لمجرى الهواء (Front-of-Neck Access) عند حالة CICO: فشل التنبيب وفشل التهوية بالكمام والكمام الحنجري معاً. في البالغين، التقنية الموصى بها أولاً وفق DAS هي Scalpel–Bougie–Tube (مشرط ثم بوجي ثم أنبوب 6.0 بكفة)، مع تهوية فورية بعد تأكيد الكابنوغراف. الإبرة والنفخ الجِتي (Ravussin) خطة بديلة أو للأطفال الصغار، لكنها فشلت تاريخياً في NAP4 عند استخدامها كمبدأ أول في البالغين.",
+    en: "Emergency Front-of-Neck Access during CICO: failed intubation plus failed face-mask and SGA ventilation. In adults, DAS recommends the Scalpel–Bougie–Tube technique first (scalpel, then bougie, then a 6.0 cuffed tube), with immediate ventilation after capnographic confirmation. Needle/jet (Ravussin) is an alternative or pediatric-first plan, but historically failed as a primary adult technique in NAP4."
+  },
+  indications: {
+    ar: [
+      "إعلان CICO: بعد 3 محاولات تنبيب فاشلة أو فشل تهوية بديلة مستمر",
+      "انسداد لا يمكن تجاوزه تحت الحبال: وذمة حروق، جسم غريب، ورم، تصلب",
+      "رضّ وجه/عنق شديد يمنع كل مسارات التنبيب والتهوية",
+      "تدهور أكسجة سريع مع لا تهوية ممكنة بأي وسط آخر"
+    ],
+    en: [
+      "Declared CICO: after 3 failed intubation attempts or persistent failed rescue ventilation",
+      "Obstruction that cannot be bypassed below the cords: burns edema, foreign body, tumor, fixation",
+      "Severe face/neck trauma preventing all intubation and ventilation routes",
+      "Rapid desaturation with no other means of achieving ventilation"
+    ]
+  },
+  contra: {
+    abs: {
+      ar: [
+        "لا موانع مطلقة عملياً في CICO الحقيقي: التأجيل هو المانع الأخطر",
+        "إذا استمرت الأكسجة بمسار آخر ناجح: لا تنفذ الوصول الأمامي"
+      ],
+      en: [
+        "No true absolute contraindication in genuine CICO: delay is the most dangerous barrier",
+        "If oxygenation continues successfully by another route: do not perform front-of-neck access"
+      ]
+    },
+    rel: {
+      ar: [
+        "تشريح مشوه أو رضّ حنجري: أصعب تنفيذاً لكنه لا يؤجل القرار",
+        "أطفال صغار (< 8 سنوات): تفضيل تقنية إبرة/جِت مع خطة جراحية متزامنة",
+        "نزف واسع فوق الموقع: لا يوقف الإجراء — الأكسجة أولاً"
+      ],
+      en: [
+        "Distorted anatomy or laryngeal trauma: harder technically but does not delay the decision",
+        "Young children (< 8 years): favor needle/jet technique with a simultaneous surgical plan",
+        "Extensive bleeding over the site: does not stop the procedure — oxygenation first"
+      ]
+    }
+  },
+  anatomy: {
+    ar: [
+      "الغضروف الدرقي: أكبر هيكل عنقي؛ يُثبّت بـ Laryngeal handshake باليد غير المسيطرة",
+      "الغشاء الحلقي الدرقي: بين الحافة السفلية للدرقي والغضروف الحلقي؛ سطحي تحت الجلد مباشرة (عرض 1–2 سم تقريباً)",
+      "الغضروف الحلقي: تحته تبدأ الحلقات الرغامية الأولى",
+      "شريان cricothyroid (فرع من الشريان الدرقي العلوي): يعبر الغشاء غالباً في ثلثه العلوي؛ مركزية الشق تقلل نزفه",
+      "الحبال الصوتية: أعلى من الغشاء؛ الفغر عبر الغشاء يبقى تحت مستوى الحبال",
+      "الفم العميق للمسار: زاوية أفقية تقريباً بعد العبور تفادي الجدار الخلفي"
+    ],
+    en: [
+      "Thyroid cartilage: the largest laryngeal structure; stabilize with the laryngeal handshake of the non-dominant hand",
+      "Cricothyroid membrane (CTM): between the thyroid inferior edge and cricoid; superficial, directly subcutaneous (roughly 1–2 cm wide)",
+      "Cricoid cartilage: first tracheal rings begin below it",
+      "Cricothyroid artery (branch of superior thyroid): usually crosses the upper third of the membrane; a central-lower incision reduces bleeding",
+      "Vocal cords: lie above the membrane; access through the membrane stays below cord level",
+      "Deep track angle: near-horizontal after transit to avoid the posterior wall"
+    ]
+  },
+  equip: {
+    ar: [
+      "طقم FONA جاهز ومعلّق في كل غرفة تخدير: مشرط #10 + بوجي + أنبوب 6.0 بكفة",
+      "مراقبة EtCO2 موجية + SpO2 + ECG (الكابنوغراف هو الحكم)",
+      "شفط جار + إضاءة كافية + مصدر O2 وبالون تهوية",
+      "قسطرة Ravussin/إبرة 13–14G كخطة بديلة مع نظام نفخ جِت (2–4 بار)",
+      "طقم فغر رغامي جراحي جاهز للتحويل بعد الاستقرار"
+    ],
+    en: [
+      "FONA kit ready and labeled in every anesthesia room: No.10 scalpel + bougie + 6.0 cuffed tube",
+      "Waveform EtCO2 monitoring + SpO2 + ECG (capnography is the arbiter)",
+      "Working suction + adequate lighting + O2 source and breathing circuit",
+      "Ravussin cannula/13–14G needle as alternative plan with jet system (2–4 bar)",
+      "Open surgical tracheostomy set ready for conversion after stabilization"
+    ]
+  },
+  numbers: [
+    { k: { ar: "حجم الأنبوب", en: "Tube size" }, v: { ar: "6.0 mm ID بكفة", en: "6.0 mm ID, cuffed" }, n: { ar: "مقاس أكبر يزيد إيذاء الممر ويعيق التمرير؛ 6.0 كافٍ للأكسجة", en: "Larger sizes injure the track and impede passage; 6.0 suffices for oxygenation" } },
+    { k: { ar: "زمن إعلان CICO", en: "Declare CICO" }, v: { ar: "بعد 3 محاولات فاشلة أو فشل تهوية", en: "After 3 failed attempts or failed ventilation" }, n: { ar: "لا محاولة رابعة إلا لمشغّل خبير بظروف مثالية — والحاجة للتوقف عندها نفسها", en: "No 4th attempt except by an expert under ideal conditions — the need for it usually equals the failure" } },
+    { k: { ar: "الشق", en: "Incision" }, v: { ar: "عرضي ~1.5–2 سم عبر الجلد والغشاء ثم تدوير الحافة نحو القدمين", en: "Transverse ~1.5–2 cm through skin and membrane, then rotate the blade caudally" } },
+    { k: { ar: "الإبرة (الخطة البديلة)", en: "Needle (alternative)" }, v: { ar: "13–14G بزاوية ~45° نحو القدمين", en: "13–14G at ~45° caudally" }, n: { ar: "النفث 1–2 ثانية مع ممر زفير علوي مفتوح إلزاماً (خطر Barotrauma)", en: "1–2 s insufflation with a mandatory open upper expiratory route (barotrauma risk)" } },
+    { k: { ar: "ضغط النفخ الجِتي", en: "Jet oxygen pressure" }, v: { ar: "2–4 بار", en: "2–4 bar" }, n: { ar: "فوق حاجز انسداد زفيري = استرواح ضاغط شبه مؤكد", en: "With an obstructed expiratory route = near-certain tension barotrauma" } },
+    { k: { ar: "التأكيد", en: "Confirmation" }, v: { ar: "3 أنفاس EtCO2 متتابعة", en: "3 consecutive EtCO2 breaths" }, n: { ar: "الموجة الثالثة هي الضمانة الأقوى للمسار داخل الرغامى", en: "The third wave is the strongest guarantee of tracheal placement" } }
+  ],
+  steps: [
+    { t: { ar: "أعلن CICO صراحة", en: "Declare CICO aloud" }, d: { ar: "إيقاف كل محاولات التنبيب المتكررة، تكليف شخص واحد بالوصول الأمامي وشخص بالوقت، وتشغيل المنظار/الشفط فوراً.", en: "Stop all repeated intubation attempts, assign one person to front-of-neck access and one to time, and immediately prepare scope/suction." } },
+    { t: { ar: "تحديد وتثبيت الحنجرة", en: "Identify and stabilize the larynx" }, d: { ar: "Laryngeal handshake: أمسك الغضروف الدرقي بين إبهام وأصابع اليد غير المسيطرة واسحب خلفية بسيطة؛ حدد الغشاء الحلقي الدرقي بجس نقطة النقصان بين الدرقي والحلقي.", en: "Laryngeal handshake: grasp the thyroid cartilage between thumb and fingers of the non-dominant hand with gentle posterior traction; palpate the dip between thyroid and cricoid to mark the CTM." } },
+    { t: { ar: "الشق العرضي", en: "Transverse stab incision" }, d: { ar: "مشرط #10: شق عرضي عميق (~1.5–2 سم) عبر الجلد والغشاء بحركة stab واحدة واثقة، ثم تدوير الحافة 90° بحافتها القاطعة نحو القدمين لتوسيع الفوهة عمودياً.", en: "No.10 scalpel: a single confident deep transverse stab (~1.5–2 cm) through skin and membrane, then rotate the blade 90° with the cutting edge caudally to open the track vertically." } },
+    { t: { ar: "البوجي", en: "Bougie" }, d: { ar: "مرر البوجي (طرف Coude) على طول المشترط إلى داخل الرغامى بحركة متحسسة؛ مقاومة واضحة = مراجعة العمق والزاوية لا الدفع العنيف.", en: "Slide the bougie (Coude tip) along the scalpel into the trachea with a tactile motion; clear resistance = reassess depth and angle, never force." } },
+    { t: { ar: "الأنبوب 6.0", en: "6.0 cuffed tube" }, d: { ar: "ريل رود أنبوب 6.0 بكفة فوق البوجي إلى داخل الرغامى حتى الكفة عبر الغشاء، ثم أخرج البوجي ونفخ الكفة.", en: "Railroad a 6.0 cuffed tube over the bougie into the trachea until the cuff passes the membrane, withdraw the bougie, and inflate the cuff." } },
+    { t: { ar: "التأكيد والتهوية", en: "Confirm and ventilate" }, d: { ar: "تهوية حجمية منخفضة الضغط مع طلب 3 موجات EtCO2 متتابعة، ومراقبة SpO2/ECG/الضغط. تحسن مزدوج (أكسجة + كابنوغراف) = مسار مؤكد.", en: "Low-pressure volume ventilation requesting 3 consecutive EtCO2 waves, with SpO2/ECG/BP monitoring. Dual improvement (oxygenation + capnography) = confirmed placement." } },
+    { t: { ar: "التثبيت وخطة التحويل", en: "Secure and plan conversion" }, d: { ar: "ثبت الأنبوب، سجل زمن الإعلان والإنجاز، وأبلغ الجراحة لتحويل إلى فغر رغامي رسمي بعد استقرار الأكسجة والتوافق البشري.", en: "Secure the tube, log declaration and completion times, and alert surgery for formal tracheostomy conversion after oxygenation stabilizes." } }
+  ],
+  complica: [
+    { n: { ar: "إصابة الجدار الخلفي/المريء", en: "Posterior wall/esophageal injury" }, f: { ar: "أثناء الإدخال", en: "During insertion" }, m: { ar: "بعد عبور الجلد: حافظ زاوية أفقية تقريباً؛ التقدم باللمس لا بالقوة", en: "After skin transit keep a near-horizontal angle; advance by feel, not force" } },
+    { n: { ar: "نزف الشريان الحلقي الدرقي", en: "Cricothyroid artery bleeding" }, f: { ar: "شائع ومؤقت", en: "Common, usually transient" }, m: { ar: "ضغط؛ مركزية الشق تقلله؛ لا يؤخر تأمين المجري", en: "Pressure; central-lower incision reduces it; must not delay airway securing" } },
+    { n: { ar: "مسار كاذب أمامي", en: "Anterior false passage" }, f: { ar: "خطورة فورية", en: "Immediate danger" }, m: { ar: "غياب EtCO2 = لا تهوية؛ أعد التقييم بإصبع/منظار قبل أي نفخة أخرى", en: "Absent EtCO2 = no ventilation; reassess by finger/scope before any further breath" } },
+    { n: { ar: "إزاحة أو انغلاق لاحق", en: "Later displacement/occlusion" }, f: { ar: "بعد الاستقرار", en: "After stabilization" }, m: { ar: "قصاص جراحي مبكر (تحويل لفغر رسمي) خلال اليوم الأول عند الإمكان", en: "Early surgical conversion to formal tracheostomy within the first day when feasible" } },
+    { n: { ar: "Barotrauma مع تقنية الإبرة", en: "Barotrauma with needle technique" }, f: { ar: "خاص بالإبرة", en: "Needle-specific" }, m: { ar: "ممر زفير علوي مفتوح إلزاماً؛ نفثات قصيرة متباعدة لا مزمنة", en: "Mandatory open upper expiratory route; short spaced insufflations, not continuous" } },
+    { n: { ar: "تضيق تحت حلقي متأخر", en: "Late subglottic stenosis" }, f: { ar: "مضاعفة متأخرة", en: "Late complication" }, m: { ar: "متابعة تنظيرية عند الأعراض؛ التحويل الرسمي يقلل المدة والمخاطر", en: "Endoscopic follow-up if symptomatic; formal conversion shortens exposure" } }
+  ],
+  red: {
+    ar: "الزمن هو العضو الوحيد غير القابل للتعويض: من إعلان CICO إلى أول موجة EtCO2 يجب أن يقاس بالدقائق. غياب الموجة الثالثة للكابنوغراف = مسار غير مؤكد — توقف عن التهوية وأعد التقييم فوراً. لا تكرر المحاولات الحنجري بلا نهاية: ثلاث محاولات أو أفضل مشغّل ثم قرار.",
+    en: "Time is the only irretrievable organ: measure declare-to-first-EtCO2 in minutes. Absence of the third capnography wave = unconfirmed track — stop ventilating and reassess immediately. Do not repeat laryngoscopy endlessly: three attempts or the best operator, then decide."
+  },
+  pearls: {
+    ar: [
+      "التدريب اليدوي على نماذج هو الحدث الفاصل: Scalpel–Bougie–Tube مهارة عضلات لا معرفة ورقية",
+      "حدد مسبقاً من يمسك العنق ومن يمسك المشرط — الارتجال وقت CICO كارثة",
+      "الإبرة وحدها لا تكفي للأكسجة الاستمرارية: إن نجحت فهي جسر قصير لا وجهة",
+      "علّم طقم FONA في مكان ثابت معلّق ومكشوف — البحث في الأدراج يستهلك الأكسجة الاحتياطية"
+    ],
+    en: [
+      "Hands-on simulation is the differentiator: Scalpel–Bougie–Tube is a muscle skill, not paper knowledge",
+      "Predefine who holds the larynx and who holds the scalpel — improvisation at CICO is a disaster",
+      "A needle alone does not provide sustained oxygenation: if it works, it is a short bridge, not a destination",
+      "Store the FONA kit in one fixed, labeled, visible place — searching drawers burns reserve saturation"
+    ]
+  },
+  refs: {
+    ar: "أساس مرجعي: DAS 2015 CICO/FONA Guidelines وتحديثاتها، تقرير NAP4، ATLS Airway chapter. يؤكد المراجع المحلية قبل التطبيق.",
+    en: "Reference base: DAS 2015 CICO/FONA guidelines and updates, NAP4 report, ATLS airway chapter. Confirm with local protocols before clinical use."
+  }
+},
+{
+  id: "chest-tube",
+  cat: { ar: "صدرية / Thoracic", en: "Thoracic" },
+  t: { ar: "أنبوب الصدر (Chest Tube / Tube Thoracostomy)", en: "Chest Tube (Tube Thoracostomy)" },
+  kw: ["chest tube", "thoracostomy", "safe triangle", "pigtail", "water seal", "BTS", "hemothorax", "أنبوب صدر", "مثلث الأمان", "تصريف جنبي", "ختم مائي"],
+  overview: {
+    ar: "تصريف الهواء أو الدم أو السوائل من الحيّز الجنبي عبر نظام مغلق (ختم مائي ± شفط جداري). النهجان المعتمدان: تقنية Seldinger بأنبوب صغير (Pigtail 8–14Fr) لعسر الهواء غير المعقد، والتشريح الكليل بأنبوب كبير (28–32Fr) للدم والرضّ والقيح. الخطوة التي تحدد الأمان هي التشريح فوق الحافة العلوية للضلع والتمشيط بالإصبع قبل الأنبوب.",
+    en: "Drains air, blood, or fluid from the pleural space via a closed system (water seal ± wall suction). Two accepted approaches: Seldinger small-bore (pigtail 8–14Fr) for uncomplicated pneumothorax, and blunt dissection with a large-bore tube (28–32Fr) for blood, trauma, and pus. The safety-critical step is passing over the rib's upper edge and sweeping with a finger before inserting the tube."
+  },
+  indications: {
+    ar: [
+      "استرواح صدر كبير/متوسط أو مترقي أو مستمر بعد إخلاء الإبرة",
+      "هيموثوراكس أو نزف جنبي خاصة في الرضّ",
+      "Empyema أو انسدال معقد يحتاج تصريفاً",
+      "تسريب هوائي مستمر بعد خزعة أو تهوية أو جراحة",
+      "انصمام/انسدال صرف رضحي مع علامات تنفسية"
+    ],
+    en: [
+      "Large/moderate, progressing, or persistent pneumothorax after needle evacuation",
+      "Hemothorax or pleural bleeding, especially in trauma",
+      "Empyema or complicated effusion requiring drainage",
+      "Persistent air leak after biopsy, ventilation, or surgery",
+      "Traumatic effusion with respiratory signs"
+    ]
+  },
+  contra: {
+    abs: {
+      ar: [
+        "استرواح صدر صغير حوكمي بلا أعراض: لا تصريف",
+        "اضطراب تخثر غير مصحح لعسر غير طارئ: مسار تصويري/انتظار",
+        "غياب موافقة خارج سياق الطوارئ المنقذة للحياة"
+      ],
+      en: [
+        "Small asymptomatic controlled pneumothorax: no drainage",
+        "Uncorrected coagulopathy for a non-urgent indication: imaging-guided route/expectation",
+        "Absent consent outside a life-saving emergency context"
+      ]
+    },
+    rel: {
+      ar: [
+        "التصاقات أو جراحة جنبية سابقة: تفضيل توجيه تصويري",
+        "قسطرة تخثر فعالة: وزن الفائدة/الخطورة مع خطة علاج التخثر",
+        "تشريح مشوه أو رئة ملتصقة بشدة"
+      ],
+      en: [
+        "Adhesions or prior pleural surgery: prefer imaging guidance",
+        "Active anticoagulation: weigh benefit/risk with the anticoagulation plan",
+        "Distorted anatomy or severely adherent lung"
+      ]
+    }
+  },
+  anatomy: {
+    ar: [
+      "مثلث الأمان (Triangle of Safety): حدود — الصدرية الكبرى أمامياً، الظهرية العريضة خلفياً، المستوى الأفقي تحت الإبط/الحلمة (ICS4–5) سفلاً، الجدار الإبطي علواً",
+      "الحزمة العصبية الوعائية بين الضلعية: تجري أسفل حافة كل ضلع — الاختراق فوق الحافة العلوية إلزامي",
+      "الحجاب الحاجز: يرتفع عالياً مع الزفير؛ الهبوط تحت ICS5 يعرّض البطن للإصابة",
+      "الرئة: الادخال العميق أو المائل يجرحها؛ التمشيط بالإصبع يحمي",
+      "الكبد/الطحال: خطر الموقع المنخفض أو الجانب الخاطئ — تأكيد الجانب قبل الشق"
+    ],
+    en: [
+      "Triangle of safety: bordered by pectoralis major anteriorly, latissimus dorsi posteriorly, the horizontal below axilla/nipple level (ICS4–5) inferiorly, and the axillary fold superiorly",
+      "Intercostal neurovascular bundle: runs along the inferior rib border — passing over the upper edge is mandatory",
+      "Diaphragm: rises high on expiration; going below ICS5 exposes the abdomen",
+      "Lung: deep or angled entry injures it; finger sweep protects",
+      "Liver/spleen: risk of a low or wrong-side site — confirm side before incision"
+    ]
+  },
+  equip: {
+    ar: [
+      "أنبوب صدري بالمقاس المناسب: Pigtail 8–14Fr أو 28–32Fr للهيموثوراكس",
+      "مشرط + ملقط Kelly/تشريح كليل + محقنة ومخدر موضعي (ليدوكايين 1%)",
+      "نظام تصريف مغلق معقم معقّب جاهز + ماء معقم للختم",
+      "شفط جداري متاح + شريط وصل",
+      "تعقيم كامل + شاش + خيوط تثبيت قوية + ضماد محكم"
+    ],
+    en: [
+      "Appropriate chest tube: pigtail 8–14Fr or 28–32Fr for hemothorax",
+      "Scalpel + blunt Kelly/dissection forceps + syringe and local anesthetic (lidocaine 1%)",
+      "Ready, pre-filled sterile closed drainage system + sterile water for the seal",
+      "Wall suction available + connection tubing",
+      "Full asepsis + gauze + strong securing sutures + occlusive dressing"
+    ]
+  },
+  numbers: [
+    { k: { ar: "مقاس الأنبوب", en: "Tube size" }, v: { ar: "Pigtail 8–14Fr لعسر الهواء؛ 28–32Fr للدم/الرضّ", en: "Pigtail 8–14Fr for pneumothorax; 28–32Fr for blood/trauma" }, n: { ar: "ATLS يوصي بالكبير للهيموثوراكس؛ BTS يفضّل الصغير حيث ينطبق", en: "ATLS favors large for hemothorax; BTS prefers small where appropriate" } },
+    { k: { ar: "موقع الإدخال", en: "Insertion site" }, v: { ar: "ICS 4–5 داخل مثلث الأمان", en: "ICS 4–5 within the triangle of safety" }, n: { ar: "فوق الحافة العلوية للضلع دائماً", en: "Always over the rib's upper edge" } },
+    { k: { ar: "اتجاه الأنبوب", en: "Tube direction" }, v: { ar: "أعلى/أمامي للهواء؛ أسفل/خلفي للسائل", en: "Apically/anteriorly for air; posteriorly/basally for fluid" }, n: { ar: "كل الفتحات الجانبية داخل الجنب — قِس العمق قبل الدخول", en: "All side holes within the pleura — measure depth before insertion" } },
+    { k: { ar: "الختم المائي", en: "Water seal" }, v: { ar: "أنبوب الصرفة ~2 سم تحت سطح الماء", en: "Drain tube ~2 cm below water level" }, n: { ar: "لا تُغلق النظام أبداً أثناء التصريف النشط", en: "Never clamp an actively draining system" } },
+    { k: { ar: "الشفط الجداري", en: "Wall suction" }, v: { ar: "−10 إلى −20 cmH2O", en: "−10 to −20 cmH2O" }, n: { ar: "عند التسريب المستمر أو التجمع غير المصرّف", en: "For persistent leak or undrained collection" } },
+    { k: { ar: "عتبة جراحة النزف", en: "Surgical bleeding threshold" }, v: { ar: "> 1500 mL فوراً أو > 200 mL/h لـ 2–4 ساعات", en: "> 1500 mL immediately or > 200 mL/h for 2–4 h" }, n: { ar: "ATLS — اتصل بجراحة الصدر فوراً", en: "ATLS — call thoracic surgery immediately" } },
+    { k: { ar: "معيار السحب", en: "Removal criteria" }, v: { ar: "رئة موسعة + لا تسريب ≥ 24 ساعة + صرفة < 100–200 mL/24h", en: "Expanded lung + no leak ≥ 24 h + output < 100–200 mL/24h" }, n: { ar: "مع صورة صدري موسعة قبل السحب", en: "With an expanded-lung radiograph before removal" } }
+  ],
+  steps: [
+    { t: { ar: "Time-out وتأكيد الجانب", en: "Time-out and side confirmation" }, d: { ar: "تأكيد الجانب الصحيح بصورة الصدر الحديثة وبتوافق صوتي بين أعضاء الفريق قبل أي شق.", en: "Confirm the correct side with the recent radiograph and verbal cross-check by the team before any incision." } },
+    { t: { ar: "الوضعية والتعقيم", en: "Positioning and asepsis" }, d: { ar: "نصف جلوس/مستلق مع رفع الذراع وثني الكوع خلف الرأس؛ تعقيم واسع بـ Chlorhexidine وغطاء.", en: "Semi-sitting/supine with the arm abducted and elbow flexed behind the head; wide chlorhexidine prep and draping." } },
+    { t: { ar: "التخدير الموضعي", en: "Local anesthesia" }, d: { ar: "ليدوكايين 1% عجم جلدي، ثم على المسار والعضلات، ثم الجنب الجداري مع سحب هواء/سائل يؤكد الحيّز.", en: "Lidocaine 1% skin wheal, then along the track and muscles, then the parietal pleura with air/fluid aspiration confirming the space." } },
+    { t: { ar: "الشق والتشريح الكليل", en: "Incision and blunt dissection" }, d: { ar: "شق 2–3 سم موازٍ للضلع، تشريح كليل بملقط Kelly فوق الحافة العلوية عبر العضلات حتى الجنب — المشرط للجلد فقط.", en: "A 2–3 cm incision parallel to the rib; blunt dissection with Kelly forceps over the upper edge through muscles to the pleura — scalpel for skin only." } },
+    { t: { ar: "التمشيط بالإصبع", en: "Finger sweep" }, d: { ar: "إدخال إصبع للتأكد من دخول الجنب (إحساس التصق القصبة) وعدم وجود رئة أو حشو أو التصاقات، مع توسيع المسار.", en: "Insert a finger to confirm pleural entry (pop sensation), absence of lung/viscera/adhesions, and enlarge the track." } },
+    { t: { ar: "إدخال الأنبوب وتوجيهه", en: "Tube insertion and direction" }, d: { ar: "أدخل الأنبوب بالملقط باتجاه الأعلى للأمام (هواء) أو الأسفل للخلف (سائل)؛ تأكد أن كل الفتحات داخل الجنب.", en: "Advance the tube with the forceps superiorly-anteriorly (air) or inferiorly-posteriorly (fluid); confirm all holes are within the pleura." } },
+    { t: { ar: "التوصيل والتثبيت", en: "Connection and securing" }, d: { ar: "وصّل بنظام الختم المائي الجاهز قبل الدخول، اربط بخياطة قوية مع غرزة قابلة للشد، ضماد محكم، وتأمين الأنابيب بالأرض.", en: "Connect to the pre-prepared water-seal system before entry, secure with a strong suture plus a hold-down stitch, apply an occlusive dressing, and secure tubing to the floor." } },
+    { t: { ar: "التأكيد والتوثيق", en: "Confirmation and documentation" }, d: { ar: "تذبذب (Swing) مع التنفس وفقاعات عند التسريب، صورة صدري فورية، توثيق كمية الصرفة الابتدائية والمقاس والموقع.", en: "Respiratory swing and bubbling if leaking, immediate radiograph, documentation of initial output, size, and site." } }
+  ],
+  complica: [
+    { n: { ar: "إصابة رئوية", en: "Lung injury" }, f: { ar: "أثناء الادخال", en: "During insertion" }, m: { ar: "تمشيط دقيق وتوجيه كليل؛ مراقبة وتصوير؛ جراحة عند الاستمرار", en: "Careful sweep and blunt technique; monitor and image; surgery if persistent" } },
+    { n: { ar: "نزف بين الضلعية", en: "Intercostal vessel bleeding" }, f: { ar: "خطورة فورية", en: "Immediate danger" }, m: { ar: "ضغط، مراقبة الصرفة، جراحة عند عتبة ATLS", en: "Pressure, output monitoring, surgery at ATLS threshold" } },
+    { n: { ar: "إصابة حجاب/كبد/طحال", en: "Diaphragm/liver/spleen injury" }, f: { ar: "نادر لكنه خاطف", en: "Rare but catastrophic" }, m: { ar: "التمشيط والتوجيه الصحيح يمنعان؛ طوارئ جراحية عند الاشتباه", en: "Prevented by sweep and correct direction; surgical emergency when suspected" } },
+    { n: { ar: "وذمة رئة بعد التوسع السريع", en: "Re-expansion pulmonary edema" }, f: { ar: "عسر كبير مزمن", en: "Large chronic pneumothorax" }, m: { ar: "صرّف متحفظاً لمطلع كبير/مزمن؛ راقب السعال/الأكسجة أثناء التوسع", en: "Drain large/chronic collections conservatively; watch cough/oxygenation during re-expansion" } },
+    { n: { ar: "عدوى/Empyema لاحق", en: "Later infection/empyema" }, f: { ar: "متأخرة", en: "Late" }, m: { ar: "تعقيم صارم ومدة قصيرة؛ متابعة العدوى سريرياً وتصويرياً", en: "Strict asepsis and short dwell; clinical and imaging surveillance" } },
+    { n: { ar: "انسداد/التواء الأنبوب", en: "Blocked/kinked tube" }, f: { ar: "شائعة تشغيلياً", en: "Common operational" }, m: { ar: "تفتيش التذبذب روتينياً؛ لا تعتمد على النظام الصامت", en: "Routine swing inspection; never trust a silent system" } }
+  ],
+  red: {
+    ar: "الصرفة الدموية المتجاوزة عتبة ATLS (> 1500 mL فورية أو > 200 mL/h لساعتين وأكثر)، أو انهيار الضغط مع ضيق صرف = مؤشر جراحة عاجلة. لا تختم النظام ولا تسحب الأنبوب بنفسك — أبلغ جراحة الصدر واستمر بالإنعاش.",
+    en: "Bloody output exceeding ATLS thresholds (> 1500 mL immediate or > 200 mL/h for two or more hours), or hypotension with reduced drainage = urgent surgical indication. Do not clamp the system or remove the tube yourself — alert thoracic surgery and continue resuscitation."
+  },
+  pearls: {
+    ar: [
+      "جهّز نظام التصريف مفتوحاً وجاهزاً قبل الدخول — ليس بعده",
+      "التمشيط بالإصبع يحل مفاجآت الموقع: رئة، حشو، التصاقات",
+      "لا توجد سبب مشروع لدفع المشرط بين ضلعين — التشريح الكليل فقط",
+      "صمام Heimlich جسر نقل مؤقت فقط، ليس بديلاً عن نظام مغلق"
+    ],
+    en: [
+      "Have the drainage system open and ready before entering — not after",
+      "The finger sweep resolves site surprises: lung, viscera, adhesions",
+      "There is no legitimate reason to force a scalpel between ribs — blunt dissection only",
+      "A Heimlich valve is a transport bridge only, never a closed-system substitute"
+    ]
+  },
+  refs: {
+    ar: "أساس مرجعي: BTS Pleural Disease Guideline 2023، ATLS 10th ed، إرشادات رضوح الصدر المحلية. يؤكد المراجع المحلية قبل التطبيق.",
+    en: "Reference base: BTS Pleural Disease Guideline 2023, ATLS 10th ed, local thoracic trauma protocols. Confirm with local protocols before clinical use."
+  }
+}
+);
+DATA.push(
+{
+  id: "pneumothorax-needle",
+  cat: { ar: "طارئ صدري", en: "Emergent Thoracic" },
+  t: { ar: "إخلاء استرواح الصدر الضاغط بالإبرة (Needle Decompression)", en: "Tension Pneumothorax Needle Decompression" },
+  kw: ["tension pneumothorax", "needle decompression", "14G", "AAL", "MCL", "ATLS", "استرواح ضاغط", "إبرة", "إخلاء", "خط إبطي أمامي"],
+  overview: {
+    ar: "إجراء إنقاذي فوري عند الاشتباه السريري لاسترواح صدر ضاغط: ضيق تنفس حاد، أصوات تنفسية غائبة جانبية، هبوط ضغط، هبوط SpO2، وارتفاع ضغط التنفس في المريض الميكانيكي. التشخيص سريري — لا ينتظر التصوير. الموقع الأكثر ثقة في الرضّ هو ICS4–5 على الخط الإبطي الأمامي؛ القسطرة مؤقتة لا غير، والأنبوب الصدري هو الخطوة التالية الإلزامية.",
+    en: "Immediate rescue procedure for clinically suspected tension pneumothorax: acute dyspnea, unilateral absent breath sounds, hypotension, falling SpO2, and high airway pressures in ventilated patients. Diagnosis is clinical — imaging must not delay it. The more reliable trauma site is ICS4–5 at the anterior axillary line; the cannula is strictly temporary and the chest tube is the mandatory next step."
+  },
+  indications: {
+    ar: [
+      "علامات سريرية مضاعة لاسترواح ضاغط: ضيق شديد + صوت غائب + هبوط ضغط + توسع أوردة عنق",
+      "مريض تنفس ميكانيكي: ارتفاع مفاجئ لضغط الذروة مع هبوط ضغط/SpO2 غير مفسر",
+      "انهيار دوراني/تنفسي بعد رضّ صدر أغلقه مع علامات جانبية واحدة",
+      "تحسن مؤقت سابق بإخلاء مماثل (جسر ثانٍ حتى الأنبوب)"
+    ],
+    en: [
+      "Paired clinical signs of tension pneumothorax: severe dyspnea + absent sounds + hypotension + neck vein distension",
+      "Mechanically ventilated patient: sudden peak-pressure rise with unexplained hypotension/SpO2 drop",
+      "Circulatory/respiratory collapse after closed chest trauma with unilateral signs",
+      "Prior temporary relief from a similar evacuation (second bridge until the tube)"
+    ]
+  },
+  contra: {
+    abs: {
+      ar: [
+        "لا موانع مطلقة عند الاشتباه الحقيقي: التأخير هو المانع الأكبر",
+        "إذا كان التشخيص غير مؤكد والمريض مستقر: ألتراساوند/صورة أولاً"
+      ],
+      en: [
+        "No absolute contraindication on genuine suspicion: delay is the greatest barrier",
+        "If diagnosis is uncertain and the patient stable: ultrasound/radiograph first"
+      ]
+    },
+    rel: {
+      ar: [
+        "تشوه صدري أو جراحة سابقة: اختر الموقع البديل المعتمد",
+        "الإنتان السجدي مع تشخيص بديل محتمل (هيموثوراكس ضاغط): قيّم بسرعة ثم انتقل للأنبوب"
+      ],
+      en: [
+        "Chest deformity or prior surgery: use the accepted alternative site",
+        "Ongoing sepsis with an alternative diagnosis (tension hemothorax): rapid reassessment then proceed to the tube"
+      ]
+    }
+  },
+  anatomy: {
+    ar: [
+      "الموقعان المقبولان: ICS2 خط منتصف الترقوة، أو ICS4–5 الخط الإبطي الأمامي (بيانات TARN تدعم الأخير في الرضّ)",
+      "الحزمة العصبية الوعائية: تجري أسفل حافة الضلع — الإدخال فوق الحافة العلوية إلزامي",
+      "سماكة جدار الصدر: تتجاوز كثيراً 4–5 سم عند البدينين والرياضيين — الإبرة القصيرة تفشل",
+      "الرئة: الخروج بعد دخول الجنب يكفي — الدفع الأعمق يجري الرئة",
+      "القلب والأوعية الكبرى: الموقع الخاطئ أو الدفع العميق المائل خطرة إصابة"
+    ],
+    en: [
+      "Two accepted sites: ICS2 midclavicular line, or ICS4–5 anterior axillary line (TARN data support the latter in trauma)",
+      "Neurovascular bundle: along the rib's inferior border — entry over the upper edge is mandatory",
+      "Chest wall thickness: frequently exceeds 4–5 cm in obese and muscular patients — short needles fail",
+      "Lung: entering the pleura suffices — deeper advance cuts lung",
+      "Heart and great vessels: wrong site or deep angled force risks injury"
+    ]
+  },
+  equip: {
+    ar: [
+      "قسطرة/إبرة 14G بطول ≥ 8 سم للبالغين",
+      "محقنة 10–20 mL مع Saline معقم للتحقق (اختياري)",
+      "مسحات Chlorhexidine سريعة + ضماد",
+      "شفط + أكسجين عالي التدفق جاهزان",
+      "طقم أنبوب صدري جاهز في نفس الغرفة — الخطوة التالية"
+    ],
+    en: [
+      "14G cannula/needle ≥ 8 cm long for adults",
+      "10–20 mL syringe with sterile saline for verification (optional)",
+      "Rapid chlorhexidine swabs + dressing",
+      "Suction + high-flow oxygen ready",
+      "Chest tube kit prepared in the same room — the next step"
+    ]
+  },
+  numbers: [
+    { k: { ar: "القسطرة", en: "Cannula" }, v: { ar: "14G بطول ≥ 8 سم", en: "14G, length ≥ 8 cm" }, n: { ar: "إبر 5 سم تفشل بنسبة معتبرة بسبب سماكة الجدار", en: "5 cm needles fail at a substantial rate due to wall thickness" } },
+    { k: { ar: "الموقع المفضل في الرضّ", en: "Preferred trauma site" }, v: { ar: "ICS4–5 الخط الإبطي الأمامي", en: "ICS4–5 anterior axillary line" }, n: { ar: "أقصر جداراً وأكثر ثقة من ICS2 MCL في بيانات TARN", en: "Thinner wall and more reliable than ICS2 MCL in TARN data" } },
+    { k: { ar: "الزاوية", en: "Angle" }, v: { ar: "عمودية على الجدار الصدري فوق الحافة العلوية", en: "Perpendicular to the chest wall over the upper rib edge" } },
+    { k: { ar: "علامة النجاح", en: "Success sign" }, v: { ar: "هيس هواء + تحسن ضغط/SpO2 خلال ثوانٍ", en: "Air hiss + BP/SpO2 improvement within seconds" } },
+    { k: { ar: "زمن الاعتماد على القسطرة", en: "Cannula dwell time" }, v: { ar: "دقائق فقط", en: "Minutes only" }, n: { ar: "القسطرة تنعطف/تنسد بسهولة — الأنبوب الصدري الفوري إلزامي", en: "The cannula kinks/blocks easily — immediate chest tube is mandatory" } },
+    { k: { ar: "عامل الفشل الأول", en: "Leading failure factor" }, v: { ar: "سماكة جدار > 4 سم أو موقع خاطئ", en: "Wall thickness > 4 cm or wrong site" }, n: { ar: "قيّم بالألتراساوند عند الشك وانتقل مبكراً للأنبوب", en: "Reassess with ultrasound when uncertain and move early to the tube" } }
+  ],
+  steps: [
+    { t: { ar: "تشخيص سريري سريع", en: "Rapid clinical diagnosis" }, d: { ar: "ضيق + صوت غائب جانبي + هبوط ضغط/SpO2 (أو ضغط ذروة مرتفع في الميكانيكي): حدد الجانب فوراً ولا تنتظر التصوير.", en: "Dyspnea + unilateral absent sounds + hypotension/SpO2 drop (or high peak pressure in ventilated patients): identify the side immediately; do not wait for imaging." } },
+    { t: { ar: "اختيار الموقع", en: "Site selection" }, d: { ar: "ICS4–5 على الخط الإبطي الأمامي (أو ICS2 MCL حسب البروتوكول) فوق الحافة العلوية للضلع الأدنى، على الجانب المصاب.", en: "ICS4–5 at the anterior axillary line (or ICS2 MCL per protocol) over the upper edge of the lower rib, on the affected side." } },
+    { t: { ar: "تعقيم سريع وإدخال", en: "Rapid asepsis and insertion" }, d: { ar: "مسحة Chlorhexidine سريعة، أدخل القسطرة 14G عمودياً على الجدار فوق الحافة العلوية حتى دخول الجنب (هواء/فلاش).", en: "Rapid chlorhexidine swab; insert the 14G cannula perpendicular to the wall over the upper edge until pleural entry (air/flash)." } },
+    { t: { ar: "سحب الإبرة وترك القسطرة", en: "Withdraw needle, leave cannula" }, d: { ar: "اسحب الإبرة المعدنية وترك القسطرة مفتوحة (أو متصلة بمحقنة لسحب هواء)، دون أي دفع إضافي بعد دخول الجنب.", en: "Withdraw the metal needle and leave the open cannula (or connected to a syringe for air evacuation), with no further advance after pleural entry." } },
+    { t: { ar: "إعادة التقييم الفوري", en: "Immediate reassessment" }, d: { ar: "تحسن الضغط والصوت وSpO2 خلال ثوانٍ—دقائق يوثق النجاح؛ لا تحسن = أعد النظر في الموقع/القسطرة/التشخيص.", en: "Improvement in BP, sounds, and SpO2 within seconds–minutes documents success; no improvement = reconsider site, cannula, diagnosis." } },
+    { t: { ar: "التحويل الفوري لأنبوب الصدر", en: "Immediate conversion to chest tube" }, d: { ar: "ابدأ تركيب أنبوب الصدر على الجانب نفسه فوراً — القسطرة ليست علاجاً نهائياً بل جسر.", en: "Immediately begin chest tube insertion on the same side — the cannula is a bridge, not definitive therapy." } },
+    { t: { ar: "التوثيق", en: "Documentation" }, d: { ar: "سجل الزمن والموقع والاستجابة، وأجرِ تصوير صدري متأخراً بعد الاستقرار لتقييم التوسع والموقع.", en: "Log time, site, and response; obtain a delayed radiograph after stabilization to assess expansion and position." } }
+  ],
+  complica: [
+    { n: { ar: "فشل الوصول (جدار سميك)", en: "Access failure (thick wall)" }, f: { ar: "الأشيع", en: "Most common" }, m: { ar: "قسطرة ≥ 8 سم، موقع بديل، ألتراساوند، أو انتقال مبكر للأنبوب الصدري", en: "Cannula ≥ 8 cm, alternative site, ultrasound, or early chest-tube conversion" } },
+    { n: { ar: "نزف بين الضلعية", en: "Intercostal bleeding" }, f: { ar: "نادر مع التقنية الصحيحة", en: "Rare with correct technique" }, m: { ar: "فوق الحافة العلوية دائماً؛ ضغط ومراقبة عند حدوثه", en: "Always over the upper edge; pressure and monitoring if it occurs" } },
+    { n: { ar: "إصابة رئوية", en: "Lung injury" }, f: { ar: "مع الدفع الأعمق", en: "With over-advance" }, m: { ar: "توقف عند أول دخول للجنب — لا دفع إضافي أبداً", en: "Stop at first pleural entry — never advance further" } },
+    { n: { ar: "انسداد/انكماش القسطرة", en: "Cannula blockage/kinking" }, f: { ar: "شائعة زمنياً", en: "Common over time" }, m: { ar: "لا اعتماد عليها أكثر من دقائق — التحويل للأنبوب", en: "Do not rely beyond minutes — convert to the tube" } },
+    { n: { ar: "سوء تشخيص", en: "Misdiagnosis" }, f: { ar: "احتمال حقيقي", en: "A real possibility" }, m: { ar: "عند غياب التحسن: هيموثوراكس ضاغط، انصمام، قلب، جانب آخر — تقييم موجه", en: "If no improvement: tension hemothorax, embolism, cardiac causes, other side — directed reassessment" } }
+  ],
+  red: {
+    ar: "لا تحسن بعد إخلاء الموقع الصحيح = أعد التقييم فوراً: موقع خاطئ، قسطرة مسدودة، تشخيص بديل (هيموثوراكس ضاغط، انصمام، سبب قلبي)، أو الجانب الآخر. الانتقال لأنبوب الصدر ليس خياراً — إنه الخطوة الإلزامية التالية. ولا تعيد الإبرة عشوائياً في مواضع متعددة.",
+    en: "No improvement after evacuating the correct site = reassess immediately: wrong site, blocked cannula, alternative diagnosis (tension hemothorax, embolism, cardiac cause), or the other side. Conversion to a chest tube is not optional — it is the mandatory next step. Never re-needle randomly at multiple sites."
+  },
+  pearls: {
+    ar: [
+      "التشخيص سريري: المريض المنهار لا يشتري صورة صدر — يعالج بالإبرة",
+      "ICS4–5 الإبطي الأمامي أقصر جداراً وأكثر ثقة في الرضّ",
+      "جهّز أنبوب الصدر قبل الإبرة — التأخير بينهما هو نقطة الفشل",
+      "في المريض الميكانيكي: افصل التهوية لحظة الاشتباه قبل أي شيء آخر"
+    ],
+    en: [
+      "Diagnosis is clinical: a crashing patient does not wait for a radiograph — treat with the needle",
+      "ICS4–5 anterior axillary line has a thinner wall and is more reliable in trauma",
+      "Prepare the chest tube before the needle — the gap between them is the failure point",
+      "In ventilated patients: disconnect ventilation at the moment of suspicion before anything else"
+    ]
+  },
+  refs: {
+    ar: "أساس مرجعي: ATLS 10th ed، بيانات TARN لمواقع الإخلاء، BTS Pleural Disease 2023. يؤكد المراجع المحلية قبل التطبيق.",
+    en: "Reference base: ATLS 10th ed, TARN decompression-site data, BTS Pleural Disease 2023. Confirm with local protocols before clinical use."
+  }
+},
+{
+  id: "epidural-anesthesia",
+  cat: { ar: "نخاعي / Neuraxial", en: "Neuraxial" },
+  t: { ar: "التخدير فوق الجافية (Epidural Anesthesia)", en: "Epidural Anesthesia" },
+  kw: ["epidural", "Tuohy", "LOR", "loss of resistance", "neuraxial", "ASRA", "labor analgesia", "فوق الجافية", "تخدير نخاعي", "قسطرة", "جرعة اختبارية"],
+  overview: {
+    ar: "إدخال قسطرة في الحيز فوق الجافية بإبرة Tuohy وتقنية فقدان المقاومة (LOR)، لتوفير تخدير أو تسكين قابل للمعايرة والتمديد عبر مضخة تسريب. يخدم المخاض والعمليات القيصرية وجراحات البطن والحوض والأطراف السفلية وتسكين ما بعد العمليات. الأمان مبني على ثلاث ركائز: نوافذ التخثر (ASRA)، فحص السحب، والمراقبة المستمرة بعد الجرعة.",
+    en: "Catheter placement in the epidural space via a Tuohy needle using loss-of-resistance (LOR), delivering calibratable, extendable anesthesia/analgesia via an infusion pump. Serves labor, cesarean delivery, abdominal/pelvic/lower-limb surgery, and postoperative analgesia. Safety rests on three pillars: anticoagulation windows (ASRA), aspiration checks, and continuous monitoring after dosing."
+  },
+  indications: {
+    ar: [
+      "تسكين المخاض وتخدير العمليات القيصرية",
+      "تخدير جراحي للبطن/الحوض/الأطراف السفلية مع الجراحة الملائمة",
+      "تسكين ما بعد العمليات الصدرية/البطنية الكبرى (Epidural analgesia)",
+      "تحسين التهوية وتقليل الاستجابة الضغطية في مرضى مختارين",
+      "برامج علاج الألم المزمن وفق بروتوكولها"
+    ],
+    en: [
+      "Labor analgesia and anesthesia for cesarean delivery",
+      "Surgical anesthesia for abdominal/pelvic/lower-limb procedures with suitable surgery",
+      "Postoperative analgesia after major thoracic/abdominal surgery",
+      "Improved ventilation and attenuated stress response in selected patients",
+      "Chronic pain programs per their protocols"
+    ]
+  },
+  contra: {
+    abs: {
+      ar: [
+        "رفض المريض الصريح",
+        "عدوى موضعية في موقع البزل أو إنتان دموي غير معالج",
+        "ارتفاع الضغط داخل القحف بكتلة غير آمنة",
+        "اضطراب تخثر غير معاوض أو مميعات داخل نوافذ ASRA المحظورة",
+        "حساسية حقيقية موثقة للمخدر الموضعي"
+      ],
+      en: [
+        "Explicit patient refusal",
+        "Local infection at the puncture site or untreated bacteremia",
+        "Raised intracranial pressure with an unsafe mass lesion",
+        "Uncorrected coagulopathy or anticoagulants within prohibited ASRA windows",
+        "Documented true local anesthetic allergy"
+      ]
+    },
+    rel: {
+      ar: [
+        "مرض عصبي نشط (MS/Guillain–Barré بنشاط)",
+        "تشوه أو جراحة عمود فقري سابقة (تحدي تقني)",
+        "تدرج عصبي حديث غير مقيّم",
+        "سابقة ورم دموي نخاعي أو حساسية نزف",
+        "قرينة إنتان غير مفسرة — عالج السبب أولاً"
+      ],
+      en: [
+        "Active neurologic disease (active MS/Guillain–Barré)",
+        "Spine deformity or prior surgery (technical challenge)",
+        "Recent undiagnosed neurologic deficit",
+        "Prior neuraxial hematoma or bleeding diathesis",
+        "Unexplained sepsis query — address the cause first"
+      ]
+    }
+  },
+  anatomy: {
+    ar: [
+      "طبقات المسار: جلد ← تحت الجلد ← فوق الشوكية ← بين الشوكية ← الرباط الأصفر ← الحيز فوق الجافية ← الجافية",
+      "الحيز فوق الجافية: دهن + شبكة وريدية (Batson)؛ سحب الدم قبل الحقن إلزامي",
+      "خط Tuffier: يلتقي بخط الوسط تقريباً عند L4 أو الفجوة L4–L5 — مرجع تقديري يتأثر بالوضعية",
+      "نهاية النخاع (Conus medullaris): عند L1–L2 للبالغين — أدنى مستوى آمن عادة L2–L3",
+      "إبرة Tuohy: طرف مستدير منحرف يوجّه القسطرة ويحمي الجافية",
+      "العمق الجلد→الحيز: ~4–6 سم وسطياً ويزيد مع BMI — لا دفع عنيف أبداً"
+    ],
+    en: [
+      "Track layers: skin ← subcutaneous tissue ← supraspinous ligament ← interspinous ligament ← ligamentum flavum ← epidural space ← dura",
+      "Epidural space: fat + venous plexus (Batson) — aspiration before injection is mandatory",
+      "Tuffier's line: crosses the midline roughly at L4 or the L4–L5 gap — an estimate affected by position",
+      "Conus medullaris: ends at L1–L2 in adults — a safe level is usually L2–L3 or below",
+      "Tuohy needle: rounded beveled tip directs the catheter and protects the dura",
+      "Skin-to-space depth: ~4–6 cm average, increases with BMI — never force"
+    ]
+  },
+  equip: {
+    ar: [
+      "طقم epidural معقم كامل: إبرة Tuohy 16–18G + قسطرة + فلتر",
+      "محقنة LOR مع Saline معقم (المفضل) أو هواء بحسب البروتوكول",
+      "Chlorhexidine + غطاء معقم + قفازات معقمة",
+      "مراقبة كاملة ECG/SpO2/NIBP + خط وريدي فعّال",
+      "عربة طوارئ: فازوبريسور (فينيل إفرين/إفيدرين) + إمولسون دهني 20% (LAST)",
+      "مضخة تسريب مبرمجة + أدوية التخدير الموضعي المحضرة"
+    ],
+    en: [
+      "Complete sterile epidural kit: 16–18G Tuohy needle + catheter + filter",
+      "LOR syringe with sterile saline (preferred) or air per protocol",
+      "Chlorhexidine + sterile drapes + sterile gloves",
+      "Full monitoring ECG/SpO2/NIBP + functional IV access",
+      "Emergency cart: vasopressor (phenylephrine/ephedrine) + 20% lipid emulsion (LAST)",
+      "Programmed infusion pump + prepared local anesthetic solutions"
+    ]
+  },
+  numbers: [
+    { k: { ar: "الإبرة", en: "Needle" }, v: { ar: "Tuohy 16–18G (الولادة غالباً 17G)", en: "Tuohy 16–18G (labor usually 17G)" }, n: { ar: "المقاس يوازن سهولة القسطرة وحدوث PDPH", en: "Size balances catheter ease against PDPH risk" } },
+    { k: { ar: "عمق الحيز", en: "Depth to space" }, v: { ar: "4–6 سم وسطياً", en: "4–6 cm average" }, n: { ar: "تجاوز 8 سم دون تفسير تشريحي = أعد التقييم لا ادفع", en: "Beyond 8 cm without anatomic explanation = reassess, never push" } },
+    { k: { ar: "طول القسطرة داخل الحيز", en: "Catheter in-space length" }, v: { ar: "3–5 سم", en: "3–5 cm" }, n: { ar: "أكثر من 6 سم يزيد الالتفاف ومسار الأوعية", en: "Beyond 6 cm increases coiling and vessel tracking" } },
+    { k: { ar: "الجرعة الاختبارية", en: "Test dose" }, v: { ar: "3 mL ليدوكايين 1.5% + إبينفرين 15 mcg", en: "3 mL lidocaine 1.5% + 15 mcg epinephrine" }, n: { ar: "زيادة HR سريعة = وعائي؛ بلوك سريع = نخاعي — ثم أعد التقييم", en: "Rapid HR rise = intravascular; rapid block = intrathecal — reassess accordingly" } },
+    { k: { ar: "تسريب المخاض النمطي", en: "Typical labor infusion" }, v: { ar: "بوبيفاكايين 0.0625–0.125% + فينتانيل 2 mcg/mL، 8–15 mL/h", en: "Bupivacaine 0.0625–0.125% + fentanyl 2 mcg/mL, 8–15 mL/h" }, n: { ar: "اضبط حسب المستوى الحسي والهدف السريري", en: "Titrate to sensory level and clinical goal" } },
+    { k: { ar: "استجابة هبوط الضغط", en: "Hypotension response" }, v: { ar: "فينيل إفرين 50–100 mcg IV أو إفيدرين 5–10 mg IV", en: "Phenylephrine 50–100 mcg IV or ephedrine 5–10 mg IV" }, n: { ar: "وفق البروتوكول المحلي وسياق المريض (ولادة/قلب)", en: "Per local protocol and patient context (obstetric/cardiac)" } },
+    { k: { ar: "نوافذ LMWH (ASRA)", en: "LMWH windows (ASRA)" }, v: { ar: "وقائي ≥ 12h قبل؛ علاجي ≥ 24h قبل؛ الاستئناف وفق الجدول", en: "Prophylactic ≥ 12 h before; therapeutic ≥ 24 h before; resumption per table" }, n: { ar: "جدول ASRA الحالي هو المرجع النهائي — راجعه دائماً", en: "Current ASRA table is the final reference — always review it" } }
+  ],
+  steps: [
+    { t: { ar: "التقييم قبل الإجراء", en: "Pre-procedure assessment" }, d: { ar: "موافقة موثقة، مراجعة المميعات وفق جدول ASRA، تاريخ عصبي وتخثر، فحص الظهر، خط وريدي فعّال وعربة طوارئ جاهزة.", en: "Documented consent, anticoagulant review against the ASRA table, neurologic and bleeding history, back examination, functional IV access, and emergency cart ready." } },
+    { t: { ar: "المراقبة والتعقيم", en: "Monitoring and asepsis" }, d: { ar: "ECG/SpO2/NIBP متصلة، Chlorhexidine وتركه يجف، غطاء وقفازات معقمة، حماية مجرى الهواء والعين في وضعية الجلوس.", en: "Connected ECG/SpO2/NIBP, chlorhexidine allowed to dry, sterile drapes and gloves, airway/eye protection in the sitting position." } },
+    { t: { ar: "الوضعية وتحديد المستوى", en: "Positioning and level selection" }, d: { ar: "جلوس مع انحناء قطني (أفضل معالم) أو جانبية؛ حدد المستوى بجس الشوكية وخط Tuffier — الولادة عادة L2–L3 إلى L4–L5 ولا يفوق L2 للأمان النخاعي.", en: "Sitting with lumbar flexion (best landmarks) or lateral; identify the level by palpation and Tuffier's line — labor usually L2–L3 to L4–L5, never above L2 for cord safety." } },
+    { t: { ar: "عجم جلدي وتقدم الإبرة", en: "Skin wheal and needle advance" }, d: { ar: "ليدوكايين 1% عجم جلدي وعمق، ثم Tuohy بزاوية رأسية طفيفة على خط الوسط (أو باراميديان عند التشوه)، تقدم بطيء بمقاومة متزايدة عبر الأصفر.", en: "Lidocaine 1% skin and deep wheal, then the Tuohy with a slight cephalad angle midline (or paramedian with deformity), slow advance with rising resistance through the flavum." } },
+    { t: { ar: "فقدان المقاومة (LOR)", en: "Loss of resistance (LOR)" }, d: { ar: "محقنة LOR بسالين: ضغط مستمر على المكبس؛ الفقدان المفاجئ للمقاومة عند دخول الحيز = توقف فوري — أي تجاوز يعني ثقباً في الجافية.", en: "LOR syringe with saline: continuous plunger pressure; sudden resistance loss at space entry = immediate stop — any overshoot means dural puncture." } },
+    { t: { ar: "فحص السحب وتمرير القسطرة", en: "Aspiration check and catheter threading" }, d: { ar: "سحب واضح بلا دم ولا CSF، ثم تمرير القسطرة 3–5 سم داخل الحيز بلا مقاومة أو ألم؛ كرر فحص السحب عند تحميل القسطرة وقبل كل حقنة.", en: "Clear aspiration without blood or CSF, then thread the catheter 3–5 cm in-space without resistance or pain; repeat aspiration on loading and before every injection." } },
+    { t: { ar: "الجرعة الاختبارية والمراقبة", en: "Test dose and monitoring" }, d: { ar: "حقن الجرعة الاختبارية مع مراقبة HR (وعائي) والبلوك السريع (نخاعي)؛ عند السلبية أعطِ جرعة التحميل المقسمة وراقب المستوى الحسي والضغط باستمرار.", en: "Inject the test dose while watching HR (intravascular) and rapid block (intrathecal); if negative, give a divided loading dose with continuous sensory-level and BP monitoring." } },
+    { t: { ar: "التثبيت والتوثيق", en: "Securing and documentation" }, d: { ar: "ثبت القسطرة بضماد معقم، وثّق الطول عند الجلد والمستوى الحسي والزمن، وأعد التقييم الدوري حتى الاستقرار قبل تسليم المريض.", en: "Secure the catheter with sterile dressing, document skin-level length, sensory level, and times, and re-evaluate periodically until stable handover." } }
+  ],
+  complica: [
+    { n: { ar: "هبوط ضغط ودّي", en: "Sympathetic hypotension" }, f: { ar: "الشائعة", en: "Common" }, m: { ar: "سوائل، فينيل إفرين/إفيدرين وفق البروتوكول، مراقبة مستمرة، استلقاء جانبي للولادة", en: "Fluids, phenylephrine/ephedrine per protocol, continuous monitoring, lateral tilt in labor" } },
+    { n: { ar: "ثقب الجافية وPDPH", en: "Dural puncture and PDPH" }, f: { ar: "~0.5–1.5% ولادة → PDPH حتى ~50–80%", en: "~0.5–1.5% in labor → PDPH up to ~50–80%" }, m: { ar: "تدبير تحفظي أولاً؛ الرقعة الدموية عند الشدة/الاستمرار", en: "Conservative management first; blood patch for severe/persistent cases" } },
+    { n: { ar: "بلوك عالٍ/كلي", en: "High/total spinal" }, f: { ar: "نادر خاطف", en: "Rare, catastrophic" }, m: { ar: "تهوية + إنعاش فوري، فازوبريسور، استمرار بالمراقبة حتى الاستقرار", en: "Immediate ventilation + resuscitation, vasopressors, monitoring until stable" } },
+    { n: { ar: "LAST (تسمم مخدر موضعي)", en: "LAST (local anesthetic systemic toxicity)" }, f: { ar: "نادر", en: "Rare" }, m: { ar: "إيقاف الحقن، دعم حيوي، إمولسون دهني 20% وفق البروتوكول (بولس 1.5 mL/kg)", en: "Stop injection, vital support, 20% lipid emulsion per protocol (1.5 mL/kg bolus)" } },
+    { n: { ar: "ورم دموي فوق الجافية", en: "Epidural hematoma" }, f: { ar: "نادر خاطف", en: "Rare, catastrophic" }, m: { ar: "عجز حركي بعد انتهاء البلوك/آلام ظهر = MRI عاجل وجراحة عصبية فورية", en: "Motor deficit after block resolution/back pain = urgent MRI and immediate neurosurgery" } },
+    { n: { ar: "خراج فوق الجافية", en: "Epidural abscess" }, f: { ar: "متأخر (أيام)", en: "Late (days)" }, m: { ar: "حمى + ألم + عجز = تصوير واستشاري عصبي/جراحي", en: "Fever + pain + deficit = imaging and neurosurgical consult" } },
+    { n: { ar: "قسطرة وريدية أو التفاف", en: "Intravascular catheter/coiling" }, f: { ar: "شائعة تقنياً", en: "Technically common" }, m: { ar: "سحب 1–2 سم وإعادة الفحص؛ لا حقن عبر قسطرة تعيد الدم", en: "Withdraw 1–2 cm and recheck; never inject through a catheter returning blood" } }
+  ],
+  red: {
+    ar: "عجز حركي متزايد أو آلام ظهر شديدة بعد انتهاء مفعول البلوك = إنذار ورم دموي/خراج فوق الجافية: اتصل بجراحة الأعصاب فوراً واستخرج MRI عاجلة — لا تنتظر الصباح ولا تشخّصها بتعب عضلات. هبوط ضغط مع بطء شديد وحالات إغماقية أثناء الحقن = بلوك عالٍ: تهوية وإنعاش فوري.",
+    en: "Progressive motor deficit or severe back pain after block resolution = epidural hematoma/abscess alarm: call neurosurgery immediately and obtain urgent MRI — do not wait until morning or label it muscle fatigue. Hypotension with profound bradycardia and collapse during injection = high spinal: ventilate and resuscitate immediately."
+  },
+  pearls: {
+    ar: [
+      "السالين للـ LOR مفضل عند معظم المراكز: حقن الهواء قد يسبب Pneumocephalus وتصقيعاً في البلوك",
+      "قسّم جرعة التحميل دائماً — الحقنة الواحدة الكبيرة تحول أي خطأ إلى كارثة",
+      "قيّم المستوى بشمعة كحول/ثلج ووثّق الزمن — التقدير الذهني لا يكفي",
+      "لا تتجاوز LOR: الخروج عن التوقف عند الفقدان هو كل قصص الورم الدموي تقريباً"
+    ],
+    en: [
+      "Saline is the preferred LOR medium in most centers: air may cause pneumocephalus and patchy block",
+      "Always divide the loading dose — one large injection turns any error into a catastrophe",
+      "Assess the level with an alcohol swab/ice and document timing — mental estimation is not enough",
+      "Never overshoot LOR: failing to stop at loss of resistance underlies almost every hematoma story"
+    ]
+  },
+  refs: {
+    ar: "أساس مرجعي: ASRA anticoagulation & neuraxial guidance (الإصدار الحالي)، NYSORA، Morgan & Mikhail's Clinical Anesthesiology. يؤكد المراجع المحلية قبل التطبيق.",
+    en: "Reference base: ASRA anticoagulation & neuraxial guidance (current edition), NYSORA, Morgan & Mikhail's Clinical Anesthesiology. Confirm with local protocols before clinical use."
+  }
+}
+);
+DATA.push(
+{
+  id: "epidural-patch",
+  cat: { ar: "نخاعي / PDPH", en: "Neuraxial / PDPH" },
+  t: { ar: "الرقعة الدموية فوق الجافية (Epidural Blood Patch)", en: "Epidural Blood Patch" },
+  kw: ["epidural blood patch", "EBP", "PDPH", "post dural puncture headache", "autologous", "رقعة دموية", "صداع ما بعد البزل", "ثقب الجافية", "دم ذاتي"],
+  overview: {
+    ar: "حقن دم ذاتي (15–20 mL) في الحيز فوق الجافية عند أو أسفل مستوى ثقب الجافية لعلاج صداع ما بعد ثقب الجافية (PDPH) المُعيق. آلية العمل مزيج: تأثير حجمي فوري يرفع الضغط داخل القحف ويغلق الأعراض، ثم تجلط مؤبّد يسد الثقب. تُنفَّذ بعد فشل التدبير التحفظي أو فوراً في الصداع الشديد المعيق، مع استبعاد الأسباب الأخرى للصداع أولاً.",
+    en: "Autologous blood injection (15–20 mL) into the epidural space at or below the dural puncture level to treat incapacitating PDPH. Mechanism is dual: an immediate volume effect raising intracranial pressure and relieving symptoms, followed by clot sealing the defect. Performed after failed conservative management or immediately for severe disabling headache, with exclusion of other headache causes first."
+  },
+  indications: {
+    ar: [
+      "PDPH شديد يعيق النهوض أو الرضاعة رغم التدبير التحفظي خلال 24–48 ساعة",
+      "PDPH مستمر أكثر من 5–7 أيام بلا تحسن واضح",
+      "أعراض مصاحبة معاوقة (غثيان، طنين، صرير أذن، رؤية مزدوجة) بعد استبعاد أسباب أخرى",
+      "فشل رقعة سابقة بعد 24–48 ساعة من تقييمها (رقعة ثانية)"
+    ],
+    en: [
+      "Severe PDPH preventing ambulation or breastfeeding despite conservative care for 24–48 h",
+      "PDPH persisting beyond 5–7 days without clear improvement",
+      "Accompanying postural symptoms (nausea, tinnitus, ear fullness, diplopia) after excluding other causes",
+      "Failure of a prior patch after 24–48 h of assessment (second patch)"
+    ]
+  },
+  contra: {
+    abs: {
+      ar: [
+        "حمى أو إنتان/بكتيريميا نشطة",
+        "عدوى موضعية/جلدية في موقع البزل",
+        "اضطراب تخثر غير معاوض أو مميعات داخل نوافذ ASRA المحظورة",
+        "رفض المريض"
+      ],
+      en: [
+        "Fever or active sepsis/bacteremia",
+        "Local/skin infection at the puncture site",
+        "Uncorrected coagulopathy or anticoagulants within prohibited ASRA windows",
+        "Patient refusal"
+      ]
+    },
+    rel: {
+      ar: [
+        "قرينة إنتان علوية غير مفسرة — استبعد أولاً",
+        "ثروة دموية/PLT متدهورة — وزن النسبة",
+        "مناعة مثبطة أو خطر إنتان مرتفع — تقييم فردي"
+      ],
+      en: [
+        "Unexplained septic query — exclude first",
+        "Cytopenia/declining platelets — weigh the ratio",
+        "Immunosuppression or high infection risk — individual assessment"
+      ]
+    }
+  },
+  anatomy: {
+    ar: [
+      "المستوى: نفس مستوى الثقب الأصلي أو مستوى واحد أدنى منه",
+      "الحيز فوق الجافية: الدهن والشبكة الوريدية؛ الدم يعمل حجمياً ثم يتجلط ويسد",
+      "الانتشار الرقعي: الدم المحقن يمتد عادة 7–10 سم عرضياً في الحيز",
+      "الحقن البطيء يوزع الرقعة ويقلل ضغط الجذور والصداع الشديد لحظة الحقن",
+      "تقنية LOR نفسها المستخدمة للإيدورال لكن بأقل عدد محاولات"
+    ],
+    en: [
+      "Level: same as the original puncture or one level below",
+      "Epidural space: fat and venous plexus; blood acts volumetrically then clots and seals",
+      "Patch spread: injected blood typically extends 7–10 cm laterally within the space",
+      "Slow injection distributes the patch and reduces root pressure and severe momentary headache",
+      "Same LOR technique as epidural placement, with the fewest possible attempts"
+    ]
+  },
+  equip: {
+    ar: [
+      "طقم فوق الجافية معقم كامل (Tuohy + محقنة LOR)",
+      "محقنة 20 mL بلا مانع تخثر لسحب الدم الذاتي",
+      "مساعد معقم لسحب الدم بالتزامن",
+      "Chlorhexidine + غطاء معقم + قفازات معقمة",
+      "مراقبة كاملة + خط وريدي + عربة طوارئ"
+    ],
+    en: [
+      "Complete sterile epidural kit (Tuohy + LOR syringe)",
+      "20 mL syringe without anticoagulant for autologous blood",
+      "Sterile assistant for simultaneous blood draw",
+      "Chlorhexidine + sterile drapes + sterile gloves",
+      "Full monitoring + IV access + emergency cart"
+    ]
+  },
+  numbers: [
+    { k: { ar: "الحجم", en: "Volume" }, v: { ar: "15–20 mL دم ذاتي", en: "15–20 mL autologous blood" }, n: { ar: "توقف فوري عند ألم جذري/ضغط شديد؛ أقل من 10 mL غالباً غير كافٍ", en: "Stop immediately for radicular pain/severe pressure; below 10 mL is usually insufficient" } },
+    { k: { ar: "السرعة", en: "Rate" }, v: { ar: "~1 mL كل 2–3 ثوانٍ", en: "~1 mL every 2–3 seconds" }, n: { ar: "الحقن البطيء يوزع الرقعة ويقلل الأعراض اللحظية", en: "Slow injection distributes the patch and reduces momentary symptoms" } },
+    { k: { ar: "المستوى", en: "Level" }, v: { ar: "نفس مستوى الثقب أو أدنى بمستوى واحد", en: "Same level as puncture or one below" }, n: { ar: "وثّق مستوى الثقب الأصلي في السجل مسبقاً", en: "Document the original puncture level in the record beforehand" } },
+    { k: { ar: "الاستلقاء بعدها", en: "Post-procedure supine" }, v: { ar: "1–2 ساعة", en: "1–2 hours" }, n: { ar: "وفق البروتوكول؛ مع تجنب الرفع الثقيل والـ Valsalva لـ 24–48 ساعة", en: "Per protocol; avoid heavy lifting and Valsalva for 24–48 h" } },
+    { k: { ar: "النجاح", en: "Success" }, v: { ar: "أولي ~70–90%؛ نهائي ~60–75%", en: "Initial ~70–90%; permanent ~60–75%" }, n: { ar: "الرقعة الثانية ترفع النجاح التراكمي", en: "A second patch raises cumulative success" } },
+    { k: { ar: "زمن القرار التحفظي", en: "Conservative window" }, v: { ar: "24–72 ساعة للخفيف؛ الشديد لا يؤجل", en: "24–72 h for mild; severe is not delayed" }, n: { ar: "الشديد المعيق يُرقّع خلال 24–48 ساعة إن لم يستجب", en: "Severe incapacitating headache gets patched within 24–48 h if unresponsive" } }
+  ],
+  steps: [
+    { t: { ar: "تأكيد التشخيص واستبعاد البدائل", en: "Confirm diagnosis and exclude alternatives" }, d: { ar: "صداع موضعي (يزداد بالنهوض ويختفي بالاستلقاء) بعد ثقب موثق؛ استبعد Pre-eclampsia، نزف داخل القحفي، التهاب سحايا، جيوب — عند الشك: تصوير/استشاري قبل الرقعة.", en: "Postural headache (worse upright, relieved supine) after a documented puncture; exclude pre-eclampsia, intracranial hemorrhage, meningitis, sinusitis — when in doubt: imaging/consult before patching." } },
+    { t: { ar: "فحص الموانع", en: "Contraindication screen" }, d: { ar: "حرارة، تخثر وفق ASRA، فحص موقع البزل، موافقة موثقة، تاريخ حساسية.", en: "Temperature, coagulation per ASRA, puncture-site examination, documented consent, allergy history." } },
+    { t: { ar: "التجهيز والمراقبة", en: "Setup and monitoring" }, d: { ar: "مراقبة كاملة، خط وريدي، تعقيم واسع، تجهيز طقم الإيدورال ومحقنة سحب الدم بلا مانع تخثر.", en: "Full monitoring, IV access, wide asepsis, prepare the epidural kit and a blood-draw syringe without anticoagulant." } },
+    { t: { ar: "الوصول للحيز فوق الجافي", en: "Access the epidural space" }, d: { ar: "تقنية LOR بالمستوى المحدد (نفس الثقب أو أدنى)؛ حصر المحاولات في أقل عدد ممكن — كل محاولة إضافية ترفع الخطورة.", en: "LOR technique at the selected level (same puncture or below); keep attempts to the minimum — each additional attempt raises risk." } },
+    { t: { ar: "السحب المتزامن للدم", en: "Simultaneous blood draw" }, d: { ar: "مساعد معقم يسحب 15–20 mL دم وريدي لحظة جاهزية الوصول للحيز لتقليل زمن التلامس بين السحب والحقن.", en: "A sterile assistant draws 15–20 mL venous blood the moment space access is ready, minimizing time between draw and injection." } },
+    { t: { ar: "الحقن البطيء المُراقب", en: "Slow monitored injection" }, d: { ar: "حقن ~1 mL كل 2–3 ثوانٍ مع الحديث المستمر مع المريض؛ توقف فوري عند ألم جذري حاد، تيبس رقبة، أو ضغط شديد.", en: "Inject ~1 mL every 2–3 s with continuous patient conversation; stop immediately for acute radicular pain, neck stiffness, or severe pressure." } },
+    { t: { ar: "الراحة والمراقبة", en: "Rest and monitoring" }, d: { ar: "استلقاء 1–2 ساعة، مراقبة ضغط وعصبية، توثيق الحجم والمستوى والاستجابة والزمن.", en: "Supine for 1–2 h, pressure and neurologic monitoring, document volume, level, response, and times." } },
+    { t: { ar: "الخطة بعد الرقعة", en: "Post-patch plan" }, d: { ar: "تحسن متوقع خلال 24 ساعة؛ غياب التحسن = إعادة تقييم التشخيص أولاً ثم رقعة ثانية بعد 24–48 ساعة إذا ثبت التشخيص.", en: "Improvement expected within 24 h; no improvement = reassess the diagnosis first, then a second patch after 24–48 h if diagnosis holds." } }
+  ],
+  complica: [
+    { n: { ar: "ألم ظهر/جذري أثناء الحقن", en: "Back/radicular pain during injection" }, f: { ar: "شائعة لحظياً", en: "Common, momentary" }, m: { ar: "توقف فوري؛ عادة مؤقت — لا تُكمل الحقن تحت أي ظرف عند الشدة", en: "Immediate stop; usually transient — never continue when severe" } },
+    { n: { ar: "عدم التحسن/انتكاس", en: "No improvement/relapse" }, f: { ar: "احتمال معتبر", en: "Substantial possibility" }, m: { ar: "أعد تقييم التشخيص ثم رقعة ثانية بعد 24–48 ساعة", en: "Reassess the diagnosis then a second patch after 24–48 h" } },
+    { n: { ar: "إنتان (ميننجيت/خراج)", en: "Infection (meningitis/abscess)" }, f: { ar: "نادر جداً", en: "Very rare" }, m: { ar: "تعقيم صارم واستبعاد الإنتان قبل الإجراء يمنعهما عملياً", en: "Strict asepsis and pre-procedure sepsis exclusion prevent both practically" } },
+    { n: { ar: "حقن تحت العنكبوتية/Arachnoiditis", en: "Subarachnoid injection/arachnoiditis" }, f: { ar: "نادر", en: "Rare" }, m: { ar: "تقنية LOR دقيقة وحقن بطيء؛ مراقبة عصبية بعد الإجراء", en: "Precise LOR and slow injection; post-procedure neurologic surveillance" } },
+    { n: { ar: "ورم دموي فوق الجافية", en: "Epidural hematoma" }, f: { ar: "نادر", en: "Rare" }, m: { ar: "آلام/عجز متزايد بعد الإجراء = MRI عاجل وجراحة", en: "Worsening pain/deficit after the procedure = urgent MRI and surgery" } },
+    { n: { ar: "أعراض مؤقتة (نبض بطيء، ضغط، ألم ظهر لاحق)", en: "Transient symptoms (bradycardia, pressure, later backache)" }, f: { ar: "شائعة وخفيفة", en: "Common and mild" }, m: { ar: "مراقبة ودعم عرضي؛ تزول خلال ساعات–أيام", en: "Monitoring and symptomatic support; resolves within hours–days" } }
+  ],
+  red: {
+    ar: "ألم جذري حاد أو تيبس رقبة أو عجز عصبي أثناء الحقن = توقف فوري وإعادة تقييم — لا تُكمل الحقن أبداً. صداع لا يتبع النمط المعاوق أو مصحوب بحرارة/تصلب رقبي/عجز = ليس PDPH حتى يثبت العكس: تصوير واستشاري قبل أي رقعة.",
+    en: "Acute radicular pain, neck stiffness, or neurologic deficit during injection = immediate stop and reassessment — never continue. A headache that is not postural or is accompanied by fever/nuchal rigidity/deficit is not PDPH until proven otherwise: image and consult before any patch."
+  },
+  pearls: {
+    ar: [
+      "وثّق مستوى الثقب الأصلي في السجل دائماً — يقصّر العملية لاحقاً ويحدد المستوى",
+      "ممنوع هواء أو مانع تخثر في محقن الدم — التلوث كارثة إنتانية محتملة",
+      "الحجم أقل من 10 mL غالباً غير كافٍ؛ أكثر من 20 لا يضيف نجاحاً بل ألم ظهر",
+      "لا تعطّل الرقعة للشك: صداع معاوق بعد ثقب موثق يستبعد أولاً ثم يُرقّع"
+    ],
+    en: [
+      "Always document the original puncture level in the record — it shortens the later procedure and defines the level",
+      "No air and no anticoagulant in the blood syringe — contamination is a potential infectious catastrophe",
+      "Below 10 mL is usually insufficient; beyond 20 mL adds back pain, not success",
+      "Do not withhold the patch out of doubt: a postural headache after a documented puncture is excluded first, then patched"
+    ]
+  },
+  refs: {
+    ar: "أساس مرجعي: ASRA/OAA PDPH guidance، Morgan & Mikhail's Clinical Anesthesiology، أدبيات الرقعة الدموية الحالية. يؤكد المراجع المحلية قبل التطبيق.",
+    en: "Reference base: ASRA/OAA PDPH guidance, Morgan & Mikhail's Clinical Anesthesiology, current blood-patch literature. Confirm with local protocols before clinical use."
+  }
+},
+{
+  id: "arterial-line",
+  cat: { ar: "مراقبة ديناميكية", en: "Hemodynamic Monitoring" },
+  t: { ar: "القسطرة الشريانية (Arterial Line)", en: "Arterial Line" },
+  kw: ["arterial line", "radial", "Allen test", "transducer", "zeroing", "square wave", "phlebostatic", "damping", "قسطرة شريانية", "كعبري", "تصفير", "موجة شريانية"],
+  overview: {
+    ar: "القسطرة الشريانية توفر قياس ضغط لكل نبضة وعينات غازات متكررة. الموقع الافتراضي هو الشريان الكعبري، والألتراساوند يرفع نجاح المحاولة الأولى ويقلل المضاعفات. النظام الكامل — المحول مصفّر على المحور الفلبوستاتيكي، كيس الضغط 300 mmHg، واختبار الموجة المربعة للتخميد — جزء من الإجراء لا تفصيل لاحق: بدون نظام صحيح، الأرقام كاذبة.",
+    en: "The arterial line provides beat-to-beat pressure and repeated blood gas sampling. The default site is the radial artery, and ultrasound raises first-pass success while reducing complications. The complete system — transducer zeroed at the phlebostatic axis, 300 mmHg pressure bag, and square-wave damping test — is part of the procedure, not an afterthought: without a correct system, the numbers are false."
+  },
+  indications: {
+    ar: [
+      "مراقبة ضغط لحظية لكل نبضة: جراحة كبرى/قلبية، عدم استقرار دوراني، فازوبريسورات قوية",
+      "عينات غازات دم ومخبريات متكررة (ICU، تهوية، حماض–قلويات)",
+      "نقل دم ضخم متوقع أو استجابة نزف نشطة",
+      "حاجة لتقييم ديناميكي متقدم (PPV/SVV، منحنيات ضغط)",
+      "حماية من أخطاء الضغط غير الباضع في الحالات الحرجة"
+    ],
+    en: [
+      "Beat-to-beat continuous pressure: major/cardiac surgery, hemodynamic instability, strong vasopressors",
+      "Repeated arterial gases and labs (ICU, ventilation, acid–base workups)",
+      "Anticipated massive transfusion or active hemorrhage response",
+      "Need for advanced hemodynamic assessment (PPV/SVV, pressure waveforms)",
+      "Protection from non-invasive BP errors in critical states"
+    ]
+  },
+  contra: {
+    abs: {
+      ar: [
+        "نقص تروية/انغلاق شرياني نشط في الطرف المختار",
+        "عدوى موضعية أو إصابة جلدية فوق الموقع",
+        "غياب تدفق موازٍ كافٍ عند الشك الواقعي (فحص/دوبلر)"
+      ],
+      en: [
+        "Active ischemia/arterial occlusion in the chosen limb",
+        "Local infection or skin breakage over the site",
+        "Insufficient collateral flow when genuinely in doubt (exam/Doppler)"
+      ]
+    },
+    rel: {
+      ar: [
+        "سابقة جراحة وعائية أو أخذ شرياني بالطرف نفسه",
+        "Raynaud أو مرض وعائي محيطي",
+        "تشوه قصدي/فقرات رسغ أو فسحة قصيرة",
+        "حاجة الطرف لمراقبة أو إجراء آخر متزامن"
+      ],
+      en: [
+        "Prior vascular surgery or arterial harvest in the same limb",
+        "Raynaud or peripheral vascular disease",
+        "Wrist deformity or short reach",
+        "Limb needed for another concurrent monitoring/procedure"
+      ]
+    }
+  },
+  anatomy: {
+    ar: [
+      "الشريان الكعبري: بين وتر العضلة الزنادية الكابية والعضلة العضدية الكعبرية عند الرسغ — سطحي وقابل للضغط",
+      "التدفق الموازٍ: القوس الرسغية عبر الكعبري والزندي؛ فحص Allen/دوبلر مساعد (قيمته التنبؤية محدودة — عامل سريري إجمالي)",
+      "المحور الفلبوستاتيكي: ICS4 على الخط الإبطي الأوسط — نقطة التصفير المعيارية",
+      "الموجة الشريانية: صعود، ذروة، موجة دكرية — التخميد يغير الأرقام لا الشكل فقط",
+      "البدائل الموثقة: الزندي، الظهراني للقدم، الظنبوبي الخلفي، الفخذي، الإبطي"
+    ],
+    en: [
+      "Radial artery: between the flexor carpi radialis tendon and brachioradialis at the wrist — superficial and compressible",
+      "Collateral flow: palmar arches via radial and ulnar; Allen/Doppler exam is an adjunct (limited predictive value — one overall clinical factor)",
+      "Phlebostatic axis: ICS4 at the mid-axillary line — the standard zeroing point",
+      "Arterial waveform: upstroke, peak, dicrotic notch — damping changes the numbers, not just the shape",
+      "Documented alternatives: ulnar, dorsalis pedis, posterior tibial, femoral, axillary"
+    ]
+  },
+  equip: {
+    ar: [
+      "قسطرة فوق الإبرة 20G للبالغين (22G للأطفال) أو طقم Seldinger شرياني",
+      "دارة ضغط IBP كاملة مع المحول + كابل شاشة",
+      "كيس Saline مع ضغط 300 mmHg (فلش مستمر)",
+      "ألتراساوند خطي مع غطاء معقم (المفضل)",
+      "ليدوكايين 1% + تعقيم + قفازات معقمة",
+      "خياطة/لاصق شفاف + وسم أحمر Arterial — No injections"
+    ],
+    en: [
+      "20G catheter-over-needle for adults (22G children) or arterial Seldinger kit",
+      "Complete IBP tubing set with transducer + monitor cable",
+      "Saline bag with 300 mmHg pressure (continuous flush)",
+      "Linear ultrasound with sterile cover (preferred)",
+      "Lidocaine 1% + antiseptic + sterile gloves",
+      "Suture/transparent dressing + red label: Arterial — No injections"
+    ]
+  },
+  numbers: [
+    { k: { ar: "القسطرة", en: "Catheter" }, v: { ar: "20G للبالغين الكعبري", en: "20G adult radial" }, n: { ar: "أصغر قسطرة تقلل الخثار", en: "Smaller catheters reduce thrombosis" } },
+    { k: { ar: "زاوية الإدخال", en: "Insertion angle" }, v: { ar: "30–45° مع الجلد", en: "30–45° to the skin" }, n: { ar: "عند الفلاش: تسطيح وتقدم 1–2 مم ثم إدخال القسطرة", en: "On flash: flatten, advance 1–2 mm, then thread the catheter" } },
+    { k: { ar: "كيس الضغط", en: "Pressure bag" }, v: { ar: "300 mmHg", en: "300 mmHg" }, n: { ar: "يمنع الرجوع الوريدي ويوفر فلش ~3 mL/h", en: "Prevents backflow and delivers ~3 mL/h flush" } },
+    { k: { ar: "التصفير", en: "Zeroing" }, v: { ar: "على المحور الفلبوستاتيكي (ICS4 إبطي أوسط)", en: "At the phlebostatic axis (ICS4 mid-axillary)" }, n: { ar: "أعد التصفير بعد كل تحريك للمحول — خطأ التصفير = أرقام كاذبة", en: "Re-zero after every transducer move — mis-zeroing = false numbers" } },
+    { k: { ar: "اختبار الموجة المربعة", en: "Square-wave test" }, v: { ar: "2–3 تناغمات = تخميد مثالي", en: "2–3 oscillations = optimal damping" }, n: { ar: "> 3 تحت التخميد (SBP مبالغ)؛ 0–1 فوق التخميد (SBP منخفض، MAP مقبول)", en: "> 3 underdamped (overestimated SBP); 0–1 overdamped (low SBP, acceptable MAP)" } },
+    { k: { ar: "حساب MAP السريع", en: "Quick MAP estimate" }, v: { ar: "DBP + ⅓ (SBP − DBP)", en: "DBP + ⅓ (SBP − DBP)" }, n: { ar: "قراءة الشاشة أساس القرار؛ الصيغة فحص عقلاني", en: "Monitor readout drives decisions; the formula is a sanity check" } },
+    { k: { ar: "مدة الإقامة", en: "Dwell time" }, v: { ar: "حسب الحاجة — لا استبدال روتيني (CDC)", en: "As needed — no routine replacement (CDC)" }, n: { ar: "أزل عند علامات عدوى/نقص تروية أو عند عدم الحاجة", en: "Remove for infection/ischemia signs or when no longer needed" } }
+  ],
+  steps: [
+    { t: { ar: "اختيار الموقع والفحص", en: "Site selection and exam" }, d: { ar: "تاريخ وعائي وجراحة سابقة، فحص التدفق الموازٍ (Allen/دوبلر كمساعد)، حدد الطرف البديل، وسجل الموقع المختار.", en: "Vascular and surgical history, collateral exam (Allen/Doppler as adjunct), define the backup limb, and document the chosen site." } },
+    { t: { ar: "تجهيز النظام قبل الإدخال", en: "System setup before insertion" }, d: { ar: "دارة IBP مملوءة بلا فقاعات، كيس ضغط 300 mmHg، محول مطفأ ومصفر على المحور الفلبوستاتيكي — النظام جاهز قبل الإبرة.", en: "IBP tubing filled bubble-free, 300 mmHg pressure bag, transducer flushed and zeroed at the phlebostatic axis — system ready before the needle." } },
+    { t: { ar: "تعقيم وتخدير", en: "Asepsis and anesthesia" }, d: { ar: "قفازات معقمة وتقنية معقمة، ليدوكايين 1% عجم جلدي ومسار الشريان — يقلل التقلص ويحسن الإحساس بالموجة.", en: "Sterile gloves and technique, lidocaine 1% skin wheal and arterial track — reduces spasm and improves flash perception." } },
+    { t: { ar: "الإدخال (ألتراساوند أو جس)", en: "Insertion (ultrasound or palpation)" }, d: { ar: "ألتراساوند in-plane يفضل؛ أدخل القسطرة 20G بزاوية 30–45°؛ عند الفلاش: تسطيح، تقدم 1–2 مم، ثم إدخال القسطرة؛ أو Seldinger بالسلك عند العسرة.", en: "In-plane ultrasound preferred; insert the 20G at 30–45°; on flash: flatten, advance 1–2 mm, then thread; or use Seldinger with a wire when difficult." } },
+    { t: { ar: "التوصيل والتحقق", en: "Connection and verification" }, d: { ar: "وصّل الدارة، تأكد من الموجة الشريانية النمطية (صعود، دكرية)، وقارن الضغط مع NIBP — تناقض كبير يعني خطأ نظام أو موقع.", en: "Connect the tubing, confirm the typical arterial waveform (upstroke, dicrotic notch), and compare with NIBP — large mismatch means system or site error." } },
+    { t: { ar: "اختبار التخميد (Square wave)", en: "Damping test (square wave)" }, d: { ar: "فلش سريع: 2–3 تناغمات = نظام صحي؛ عدّل الفقاعات/السماكة/الطول إن شذّ، ثم أعد التقييم.", en: "Fast flush: 2–3 oscillations = correct system; adjust bubbles/kinks/tubing length if off, then retest." } },
+    { t: { ar: "التثبيت والوسم", en: "Securing and labeling" }, d: { ar: "ثبت القسطرة بخياطة/لاصق شفاف، وسم أحمر Arterial — No injections على الدارة، توثيق الموقع والزمن.", en: "Secure with suture/transparent dressing, red label Arterial — No injections on the tubing, document site and time." } },
+    { t: { ar: "المراقبة المستمرة والإزالة", en: "Continuous surveillance and removal" }, d: { ar: "راقب ألوان وحرارة الطرف والتذبذب والفلش؛ أزل فور عدم الحاجة بضغط 5 دقائق (أطول لو مميعات) وضماد.", en: "Watch limb color/temperature, waveform, and flush; remove when no longer needed with 5 minutes of pressure (longer on anticoagulants) and a dressing." } }
+  ],
+  complica: [
+    { n: { ar: "خثار/انغلاق كعبري مؤقت", en: "Transient radial thrombosis/occlusion" }, f: { ar: "~20–30%، يعود غالباً", en: "~20–30%, usually recanalizes" }, m: { ar: "قسطرة صغيرة، زمن قصير، مراقبة التروية", en: "Small catheter, short dwell, perfusion surveillance" } },
+    { n: { ar: "نقص تروية الطرف", en: "Limb ischemia" }, f: { ar: "< 1%", en: "< 1%" }, m: { ar: "شحوب/برودة/ألم = إزالة فورية وتقييم تروية", en: "Pallor/coldness/pain = immediate removal and perfusion assessment" } },
+    { n: { ar: "كدمة/نزف", en: "Hematoma/bleeding" }, f: { ar: "شائعة وخفيفة", en: "Common, mild" }, m: { ar: "ضغط 5 دقائق بعد الإزالة (أطول لو مميعات)", en: "5 minutes pressure after removal (longer on anticoagulants)" } },
+    { n: { ar: "عدوى", en: "Infection" }, f: { ar: "نسبية منخفضة", en: "Relatively low" }, m: { ar: "تقنية معقمة، فحص الموقع يومياً، إزالة عند العلامات", en: "Aseptic technique, daily site check, removal on signs" } },
+    { n: { ar: "Pseudoaneurysm", en: "Pseudoaneurysm" }, f: { ar: "نادر", en: "Rare" }, m: { ar: "ورم نابض = دوبلر واستشاري وعائي", en: "Pulsatile mass = Doppler and vascular consult" } },
+    { n: { ar: "حقن دوائي شرياني", en: "Intra-arterial drug injection" }, f: { ar: "خطأ إجرائي خطير", en: "Serious procedural error" }, m: { ar: "الوسم الأحمر وإغلاق المحاقن يمنعه — لا محقن على الدارة إطلاقاً", en: "Red label and locked ports prevent it — never place syringes on the arterial line" } }
+  ],
+  red: {
+    ar: "شحوب أو برودة أو ألم الطرف بعد القسطرة = إزالة فورية وتقييم تروية. أي حقن دوائي عبر الدارة الشريانية خطأ ممنوع نهائياً — وسم أحمر وأغلق كل منافس المحاقن. غياب مفاجئ للموجة مع دم نازح = افصل وتحقق من النزف قبل إعادة الاتصال.",
+    en: "Limb pallor, coldness, or pain after cannulation = immediate removal and perfusion assessment. Any drug injection through the arterial line is absolutely prohibited — red label and no syringe ports. Sudden waveform loss with pulsatile bleeding = disconnect and check for hemorrhage before reconnecting."
+  },
+  pearls: {
+    ar: [
+      "الألتراساوند = نجاح أول محاولة أعلى ومحاولات أقل — لا تتنازل عنه عند العسرة المتوقعة",
+      "التصفير بعد كل تحريك للمحول: خطأ التصفير أشهر سبب لأرقام كاذبة",
+      "عدّ التناغمات قبل الوثوق بالأرقام: التخميد يقلب القصة (SBP مبالغ أو منخفض)",
+      "وسم الطرف وتاريخه في الملاحظات يمنع أخطاء الحقن والأطراف المتعددة"
+    ],
+    en: [
+      "Ultrasound = higher first-pass success and fewer attempts — do not forgo it when difficulty is expected",
+      "Re-zero after every transducer move: mis-zeroing is the most common cause of false numbers",
+      "Count oscillations before trusting numbers: damping flips the story (over- or underestimated SBP)",
+      "Document the limb and its history to prevent injection errors and multi-limb confusion"
+    ]
+  },
+  refs: {
+    ar: "أساس مرجعي: ASA monitoring standards، إرشادات CDC للقسطرات الشريانية، Morgan & Mikhail's Clinical Anesthesiology. يؤكد المراجع المحلية قبل التطبيق.",
+    en: "Reference base: ASA monitoring standards, CDC arterial catheter guidance, Morgan & Mikhail's Clinical Anesthesiology. Confirm with local protocols before clinical use."
+  }
+}
+);
+DATA.push(
+{
+  id: "central-venous-line",
+  cat: { ar: "وصول وعائي مركزي", en: "Central Vascular Access" },
+  t: { ar: "القسطرة الوريدية المركزية (Central Venous Line / CVC)", en: "Central Venous Line (CVC)" },
+  kw: ["central venous catheter", "CVC", "Seldinger", "IJ", "internal jugular", "subclavian", "CLABSI", "guidewire", "maximal barrier", "قسطرة مركزية", "وداجي", "سلك دليل", "حاجز معقم"],
+  overview: {
+    ar: "الوصول الوريدي المركزي عبر تقنية Seldinger موجهة بالألتراساوند (الوداجي الداخلي نموذجياً) تحت احتياطات حاجز معقم أقصى. الجودة لا في الإدخال فقط بل في سلسلة التأكيد: تأكيد الوريد قبل التوسيع، تتبع السلك الدليل في كل لحظة، وتأكيد موقع الطرف عند ملتقى الأذين الأجوف قبل استخدام القنوات للأدوية المركزية. الحزمة (Bundle) تحدد النجاح الإنتاني بعيداً عن الحظ.",
+    en: "Central venous access via ultrasound-guided Seldinger technique (internal jugular typically) under maximal sterile barrier precautions. Quality lies not only in insertion but in the confirmation chain: confirm the vein before dilation, keep the guidewire tracked at every moment, and confirm tip position at the cavoatrial junction before using lumens for central drugs. The bundle determines infectious success far beyond luck."
+  },
+  indications: {
+    ar: [
+      "فازوبريسورات/إنوتروبس وأدوية مخرشة للأوردة الطرفية",
+      "تغذية وريدية كاملة (TPN)",
+      "قياس CVP/تشبع وريد مركزي أو مراقبة ديناميكية متقدمة",
+      "منظم قلب عابر أو علاجات تُعطى مركزياً",
+      "إنتعاش بحجم كبير أو عسرة وصول طرفي",
+      "تبديل بلازما/إجراءات تتطلب مساراً مخصصاً"
+    ],
+    en: [
+      "Vasopressors/inotropes and drugs caustic to peripheral veins",
+      "Total parenteral nutrition (TPN)",
+      "CVP/central venous saturation or advanced hemodynamic monitoring",
+      "Transvenous pacing or therapies requiring central delivery",
+      "Large-volume resuscitation or difficult peripheral access",
+      "Plasma exchange or procedures needing a dedicated circuit"
+    ]
+  },
+  contra: {
+    abs: {
+      ar: [
+        "عدوى جلدية نشطة فوق موقع الإدخال المخطط",
+        "خثار كامل للوريد المستهدف (اختر مساراً آخر)"
+      ],
+      en: [
+        "Active skin infection over the planned insertion site",
+        "Complete thrombosis of the target vein (choose another route)"
+      ]
+    },
+    rel: {
+      ar: [
+        "اضطراب تخثر — موازنة الموقع: الوداجي/الفخذي قابلان للضغط؛ تجنب تحت الترقوة عند الحاجة للضغط",
+        "مرض رئوي شديد أو PEEP مرتفع: تجنب تحت الترقوة (خطر استرواح)",
+        "تشوه أو جراحة أو قسطرة سابقة بالموقع",
+        "تنفس ذاتي غير مستقر مع حاجة Trendelenburg",
+        "التفتت اللمفاوي (يسار تحت الترقوة): خطر Chylothorax"
+      ],
+      en: [
+        "Coagulopathy — balance the site: IJ/femoral are compressible; avoid subclavian when pressure is needed",
+        "Severe lung disease or high PEEP: avoid subclavian (pneumothorax risk)",
+        "Deformity, prior surgery, or prior catheterization at the site",
+        "Unstable spontaneous breathing needing Trendelenburg",
+        "Lymphatic drainage (left subclavian): chylothorax risk"
+      ]
+    }
+  },
+  anatomy: {
+    ar: [
+      "الوداجي الداخلي: جانب الشريان السباتي المشترك وتحت العضلة القترية الصدرية — الألتراساوند يحسم العلاقة الفعلية بين الوريد والشريان",
+      "تحت الترقوة: إلى الوريد العديم العلوي — أعلى خطر استرواح لكن أدنى عدوى",
+      "الفخذي: لا استرواح وأسرع في الإنعاش — أعلى عدوى وخثار",
+      "الطرف المستهدف: ملتقى الأذين الأجوف العلوي والأذين الأيمن (CAJ) — ليس داخل الأذين",
+      "القناة الصدرية: ترفرف في يسار تحت الترقوة — Chylothorax ممكن",
+      "الشريان: بزل السباتي/العديم مع التوسيع كارثة غير قابلة للإصلاح غالباً — التأكيد قبل التوسيع حياة أو موت"
+    ],
+    en: [
+      "Internal jugular: lateral to the common carotid beneath the SCM sternal head — ultrasound resolves the true vein–artery relationship",
+      "Subclavian: toward the SVC — highest pneumothorax risk, lowest infection",
+      "Femoral: no pneumothorax and fastest in resuscitation — highest infection/thrombosis",
+      "Target tip: cavoatrial junction (CAJ) — not inside the atrium",
+      "Thoracic duct: crosses the left subclavian — chylothorax possible",
+      "Artery: carotid/subclavian puncture with dilation is usually irreparable — confirmation before dilation is life or death"
+    ]
+  },
+  equip: {
+    ar: [
+      "طقم CVC متعدد القنوات معقم (Seldinger: إبرة، سلك J، موسع)",
+      "حاجز أقصى: قبعة، كمامة، قفازات معقمة، غطاء جسم كامل + مساعد معقم",
+      "ألتراساوند خطي مع غطاء معقم وجل تلامسي معقم",
+      "Chlorhexidine 2% للجلد + مخدر موضعي + محاقن",
+      "محلول Saline لشطف كل قناة + قفل الدارات",
+      "جهاز تثبيت/خياطة + ضماد Chlorhexidine شفاف",
+      "مراقبة ECG مستمرة + خطة تأكيد الطرف (ECG-guided/CXR)"
+    ],
+    en: [
+      "Sterile multi-lumen CVC kit (Seldinger: needle, J-wire, dilator)",
+      "Maximal barrier: cap, mask, sterile gloves, full-body drape + sterile assistant",
+      "Linear ultrasound with sterile cover and sterile gel",
+      "2% chlorhexidine skin prep + local anesthetic + syringes",
+      "Saline to flush every lumen + line locks",
+      "Securement device/suture + chlorhexidine transparent dressing",
+      "Continuous ECG + tip-confirmation plan (ECG-guided/CXR)"
+    ]
+  },
+  numbers: [
+    { k: { ar: "السلك الدليل", en: "Guidewire" }, v: { ar: "إدخال 15–20 سم", en: "Insert 15–20 cm" }, n: { ar: "قلّل إلى ~15 سم عند اضطراب نظم — لا تفلت السلك أبداً", en: "Reduce to ~15 cm with arrhythmias — never lose the wire" } },
+    { k: { ar: "عمق القسطرة", en: "Catheter depth" }, v: { ar: "يمين IJ: 13–15 سم؛ يسار: 15–17 سم", en: "Right IJ: 13–15 cm; left: 15–17 cm" }, n: { ar: "اضبط بالطول عند الجلد والتأكيد اللاحق للطرف", en: "Set by skin-level length and subsequent tip confirmation" } },
+    { k: { ar: "الطرف المستهدف", en: "Target tip" }, v: { ar: "ملتقى الأذين الأجوف (CAJ)", en: "Cavoatrial junction (CAJ)" }, n: { ar: "الطرف داخل الأذين = خطر انثقاب/اضطراب نظم", en: "Tip inside the atrium = perforation/arrhythmia risk" } },
+    { k: { ar: "التعقيم الجلدي", en: "Skin prep" }, v: { ar: "Chlorhexidine 2%", en: "2% chlorhexidine" }, n: { ar: "اتركه يجف قبل البزل", en: "Let it dry before puncture" } },
+    { k: { ar: "الحاجز الأقصى", en: "Maximal barrier" }, v: { ar: "قبعة + كمامة + قفازات معقمة + غطاء كامل", en: "Cap + mask + sterile gloves + full-body drape" }, n: { ar: "يرفض CLABSI جوهرياً — ليس ترفاً شكلياً", en: "Substantially reduces CLABSI — not cosmetic" } },
+    { k: { ar: "تأكيد الطرف", en: "Tip confirmation" }, v: { ar: "ECG-guided أو CXR بعد الإدخال", en: "ECG-guided or CXR after insertion" }, n: { ar: "لا استخدام للأدوية المركزية قبل التأكيد", en: "No central drug use before confirmation" } },
+    { k: { ar: "مراجعة الحاجة", en: "Necessity review" }, v: { ar: "يومياً — سحب فوري عند عدم الحاجة", en: "Daily — remove promptly when unneeded" }, n: { ar: "الاستبدال الروتيني غير موصى به؛ العناية بالموقع هي الأساس", en: "Routine replacement not recommended; site care is the basis" } }
+  ],
+  steps: [
+    { t: { ar: "فحص ما قبل الإدخال", en: "Pre-insertion check" }, d: { ar: "موانع ومميعات، تاريخ قسطرة/تشريح، تصوير سابق، خطة الموقع الأساسي والبديل، وموافقة/Time-out.", en: "Contraindications and anticoagulants, catheterization/anatomic history, prior imaging, primary and backup site plan, consent/time-out." } },
+    { t: { ar: "حاجز معقم أقصى", en: "Maximal sterile barrier" }, d: { ar: "تعقيم يد، قبعة/كمامة/قفازات معقمة، غطاء جسم كامل، مساعد معقم، Chlorhexidine 2% وتركه يجف — الحزمة تُطبق قبل الإبرة لا بعدها.", en: "Hand antisepsis, cap/mask/sterile gloves, full-body drape, sterile assistant, 2% chlorhexidine allowed to dry — the bundle is applied before the needle, not after." } },
+    { t: { ar: "فحص ألتراساوند أولي", en: "Pre-procedure ultrasound" }, d: { ar: "الوريد قابل للانضغاط وبلا خثار، علاقة الوريد بالشريان واضحة، اختر نقطة البزل بأفضل عرض وأقل عمق.", en: "Vein compressible and thrombus-free, clear vein–artery relationship, choose the puncture point with best width and least depth." } },
+    { t: { ar: "الوضعية", en: "Positioning" }, d: { ar: "Trendelenburg للوداجي/تحت الترقوة (يقلل الانصمام الهوائي ويسمك الوريد)، دوران الرأس أقل من 30°، ومريض مستقر قبل البدء.", en: "Trendelenburg for IJ/subclavian (reduces air embolism, distends the vein), head rotation under 30°, patient stabilized before starting." } },
+    { t: { ar: "البزل الموجه بالصوت", en: "Ultrasound-guided puncture" }, d: { ar: "إبرة 18–21G under US (in-plane يفضل للرؤية الكاملة)، سحب دم وريدي داكن غير نابض؛ البزل الحسي بلا رؤية استثناء لا قاعدة.", en: "18–21G needle under US (in-plane preferred for full view), aspirating dark non-pulsatile blood; blind palpation is the exception, not the rule." } },
+    { t: { ar: "تأكيد السلك قبل التوسيع", en: "Confirm wire before dilation" }, d: { ar: "مرر سلك J بحرية 15 سم، شاهد السلك داخل الوريد بالألتراساوند (long-axis)، وراقب ECG — أي اضطراب نظم = اسحب قليلاً. التوسيع دون تأكيد = الكارثة الكلاسيكية.", en: "Advance the J-wire freely 15 cm, visualize it in the vein (long-axis), and watch ECG — any arrhythmia = withdraw slightly. Dilation without confirmation = the classic catastrophe." } },
+    { t: { ar: "التوسيع وإدخال القسطرة", en: "Dilation and catheter insertion" }, d: { ar: "شق صغير، موسع بحركة لولبية ناعمة فقط بعد التأكيد، ثم القسطرة بالعمق المحسوب — يدك على السلك في كل لحظة حتى إخراجه.", en: "Small incision, dilator with gentle twisting only after confirmation, then the catheter to the calculated depth — your hand on the wire at every moment until it is out." } },
+    { t: { ar: "سحب وشطف كل قناة", en: "Aspirate and flush every lumen" }, d: { ar: "أخرج السلك فوراً، سحب دم وشطف بلا هواء لكل قناة، وأغلق الدارات — أي قناة بلا سحب تشك موقعها.", en: "Remove the wire immediately, aspirate blood and flush bubble-free for every lumen, and lock the lines — any lumen without aspiration questions its position." } },
+    { t: { ar: "التثبيت والتأكيد", en: "Securing and confirmation" }, d: { ar: "تثبيت بخياطة/جهاز + ضماد شفاف، تأكيد الطرف (ECG-guided أو CXR عند CAJ)، توثيق الكل قبل أول استخدام دوائي.", en: "Secure with suture/device + transparent dressing, confirm the tip (ECG-guided or CXR at CAJ), and document everything before the first drug use." } },
+    { t: { ar: "العناية المستمرة", en: "Ongoing care" }, d: { ar: "مراجعة الحاجة اليومية، فحص الموقع والضماد، الرفع الفوري عند عدم الحاجة أو اشتباه إنتان — القسطرة الغير مستخدمة خطر صافٍ.", en: "Daily necessity review, site and dressing checks, prompt removal when unneeded or on sepsis suspicion — an unused catheter is a pure hazard." } }
+  ],
+  complica: [
+    { n: { ar: "بزل شرياني", en: "Arterial puncture" }, f: { ar: "أقل بكثير مع US", en: "Much lower with US" }, m: { ar: "ضغط مطول (وداجي/فخذي)؛ تحت الترقوة غير قابل للضغط — التوسيع الشرياني طوارئ جراحية", en: "Prolonged pressure (IJ/femoral); subclavian is non-compressible — arterial dilation is a surgical emergency" } },
+    { n: { ar: "استرواح صدر", en: "Pneumothorax" }, f: { ar: "تحت الترقوة الأعلى؛ الوداجي أقل مع US", en: "Highest with subclavian; IJ much lower with US" }, m: { ar: "ألتراساوند/تصوير عند الشك؛ أنبوب عند الضاغط", en: "Ultrasound/imaging when suspected; chest tube if tense" } },
+    { n: { ar: "انصمام هوائي", en: "Air embolism" }, f: { ar: "خلال الإدخال", en: "During insertion" }, m: { ar: "Trendelenburg أثناء، أغلق المحابس، لا اتصال مفتوح طويل — 50–100 mL كافية للخطر", en: "Trendelenburg during insertion, occluded hubs, no long open connections — 50–100 mL is already dangerous" } },
+    { n: { ar: "اضطراب نظم/انثقاب أذيني", en: "Arrhythmia/atrial perforation" }, f: { ar: "سلك عميق/طرف داخل الأذين", en: "Deep wire/atrial tip" }, m: { ar: "15 سم للسلك، مراقبة ECG، طرف عند CAJ لا داخل الأذين", en: "Wire to 15 cm, ECG monitoring, tip at CAJ not inside the atrium" } },
+    { n: { ar: "CLABSI", en: "CLABSI" }, f: { ar: "الحزمة تقلله جوهرياً", en: "The bundle reduces it substantially" }, m: { ar: "حاجز أقصى + Chlorhexidine + مراجعة يومية + عناية بالموقع", en: "Maximal barrier + chlorhexidine + daily review + site care" } },
+    { n: { ar: "فقدان السلك الدليل", en: "Lost guidewire" }, f: { ar: "خطأ إجرائي جسيم", en: "Serious procedural error" }, m: { ar: "يدك على السلك دائماً؛ الفقدان = تصوير فوري وإبلاغ الجراحة", en: "Always keep your hand on the wire; if lost = immediate imaging and surgical alert" } },
+    { n: { ar: "Chylothorax (يسار تحت الترقوة)", en: "Chylothorax (left subclavian)" }, f: { ar: "نادر", en: "Rare" }, m: { ar: "اختيار الموقع يمنعه؛ عند حدوثه تدبير صدر متخصص", en: "Site selection prevents it; manage thoracic-specifically if it occurs" } }
+  ],
+  red: {
+    ar: "قبل التوسيع: إن لم تؤكد السلك داخل الوريد بالألتراساوند أو ضغط وريدي — لا توسّع أبداً. بزل سباتي/عديم مع توسيع كارثة غير قابلة للإصلاح في كثير من الحالات. أضطراب نظم مفاجئ أثناء تمرير السلك = اسحب السلك فوراً بضعة سنتيمترات. فقدان السلك حادثة جسيمة موثقة إلزامياً.",
+    en: "Before dilation: if the wire is not confirmed inside the vein by ultrasound or venous pressure — never dilate. Carotid/subclavian puncture with dilation is often an irreparable catastrophe. Sudden arrhythmia while advancing the wire = withdraw it a few centimeters immediately. A lost wire is a serious reportable incident."
+  },
+  pearls: {
+    ar: [
+      "الألتراساوند ليس اختيارياً للوداجي — إنه المعيار المعتمد",
+      "قفل السلك بيدك عند كل خطوة: فقدانه حادثة جسيمة لا تفصيل",
+      "الشفط والشطف لكل قناة بدون هواء — القناة الصامتة تشك موقعها",
+      "لا تستخدم القناة للأدوية المركزية قبل تأكيد الطرف"
+    ],
+    en: [
+      "Ultrasound is not optional for IJ — it is the accepted standard",
+      "Lock the wire with your hand at every step: losing it is a serious incident, not a detail",
+      "Aspirate and flush every lumen bubble-free — a silent lumen questions its position",
+      "Never use the line for central drugs before tip confirmation"
+    ]
+  },
+  refs: {
+    ar: "أساس مرجعي: NICE CG49 (US-guided CVC)، حزمة CDC لـ CLABSI، إرشادات ASA/ESICM للوصول الوعائي. يؤكد المراجع المحلية قبل التطبيق.",
+    en: "Reference base: NICE CG49 (US-guided CVC), CDC CLABSI bundle, ASA/ESICM vascular access guidance. Confirm with local protocols before clinical use."
+  }
+}
+);
+/* ============ SCHEMATIC DIAGRAMS (bilingual labels) ============ */
+const SVG_STROKE = "#38bdf8";
+const SVG_SOFT   = "#94a3b8";
+const SVG_RED    = "#f87171";
+const SVG_AMBER  = "#fbbf24";
+const SVG_GREEN  = "#34d399";
+const SVG_TXT    = "#cbd5e1";
+
+function svgFrame(inner, vb) {
+  return `<svg viewBox="0 0 ${vb.w} ${vb.h}" role="img" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="${vb.w}" height="${vb.h}" rx="10" fill="#070d19"/>
+    ${inner}
+  </svg>`;
+}
+function lbl(x, y, t, anchor) {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor || "middle"}" fill="${SVG_TXT}" font-size="12">${t}</text>`;
+}
+function lead(x1, y1, x2, y2) {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${SVG_SOFT}" stroke-width="1" stroke-dasharray="3 3"/>`;
+}
+
+const SVGS = {
+  "tracheostomy": () => svgFrame(`
+    <line x1="40" y1="46" x2="600" y2="46" stroke="${SVG_SOFT}" stroke-width="2"/>
+    ${lbl(70, 42, "Skin / الجلد", "start")}
+    <path d="M280,46 L360,46 L360,100 Q320,110 280,100 Z" fill="rgba(56,189,248,.18)" stroke="${SVG_STROKE}" stroke-width="2"/>
+    ${lbl(430, 70, "Thyroid cartilage / الغضروف الدرقي", "start")}
+    ${lead(360, 72, 425, 66)}
+    <rect x="292" y="104" width="56" height="15" rx="4" fill="rgba(56,189,248,.3)" stroke="${SVG_STROKE}" stroke-width="2"/>
+    ${lbl(430, 112, "Cricoid / الحلقي", "start")}
+    ${lead(348, 111, 425, 108)}
+    <rect x="270" y="130" width="100" height="13" rx="5" fill="rgba(245,158,11,.35)" stroke="${SVG_AMBER}" stroke-width="1.5"/>
+    ${lbl(520, 138, "Isthmus / البرزخ الدرقى", "start")}
+    ${lead(370, 136, 515, 134)}
+    <rect x="296" y="150" width="48" height="11" rx="3" fill="rgba(52,211,153,.35)" stroke="${SVG_GREEN}" stroke-width="1.5"/>
+    <rect x="296" y="166" width="48" height="11" rx="3" fill="rgba(56,189,248,.2)" stroke="${SVG_STROKE}" stroke-width="1.5"/>
+    <rect x="296" y="182" width="48" height="11" rx="3" fill="rgba(56,189,248,.2)" stroke="${SVG_STROKE}" stroke-width="1.5"/>
+    ${lbl(160, 158, "Rings 2–3 (target) / الحلقات 2–3", "start")}
+    ${lead(285, 155, 240, 154)}
+    <line x1="480" y1="196" x2="345" y2="152" stroke="${SVG_TXT}" stroke-width="2.5"/>
+    <circle cx="342" cy="151" r="4" fill="${SVG_GREEN}"/>
+    ${lbl(486, 190, "Puncture / الإبرة", "start")}
+  `, { w: 640, h: 216 }),
+
+  "cricothyroidectomy": () => svgFrame(`
+    <line x1="40" y1="40" x2="600" y2="40" stroke="${SVG_SOFT}" stroke-width="2"/>
+    ${lbl(70, 36, "Skin / الجلد", "start")}
+    <path d="M270,40 L370,40 L370,105 Q320,116 270,105 Z" fill="rgba(56,189,248,.18)" stroke="${SVG_STROKE}" stroke-width="2"/>
+    ${lbl(470, 62, "Thyroid / الدرقي", "start")}
+    ${lead(370, 62, 465, 58)}
+    <rect x="288" y="108" width="64" height="20" rx="4" fill="rgba(245,158,11,.4)" stroke="${SVG_AMBER}" stroke-width="2"/>
+    ${lbl(320, 123, "CTM", "middle")}
+    ${lbl(470, 122, "Cricothyroid membrane / الغشاء الحلقي الدرقي", "start")}
+    ${lead(352, 118, 465, 118)}
+    <rect x="290" y="134" width="60" height="14" rx="4" fill="rgba(56,189,248,.25)" stroke="${SVG_STROKE}" stroke-width="2"/>
+    ${lbl(470, 146, "Cricoid / الحلقي", "start")}
+    ${lead(350, 141, 465, 142)}
+    <rect x="294" y="154" width="52" height="11" rx="3" fill="rgba(56,189,248,.15)" stroke="${SVG_STROKE}" stroke-width="1"/>
+    ${lbl(120, 162, "Rings 1–2 / الحلقات الأولى", "start")}
+    ${lead(294, 159, 190, 158)}
+    <line x1="250" y1="76" x2="318" y2="118" stroke="${SVG_TXT}" stroke-width="2.5"/>
+    <line x1="318" y1="118" x2="292" y2="118" stroke="${SVG_RED}" stroke-width="3" stroke-linecap="round"/>
+    ${lbl(255, 70, "Scalpel #10, transverse stab / مشرط عرضي", "middle")}
+    ${lbl(320, 200, "Rotate blade caudally, bougie, 6.0 cuffed tube — DAS technique / تدوير الحافة نحو القدمين ثم بوجي ثم أنبوب 6.0", "middle")}
+  `, { w: 640, h: 216 }),
+
+  "chest-tube": () => svgFrame(`
+    <polygon points="300,40 470,40 500,190 260,190" fill="rgba(52,211,153,.08)" stroke="${SVG_GREEN}" stroke-width="1.5" stroke-dasharray="6 4"/>
+    ${lbl(312, 58, "Triangle of Safety / مثلث الأمان", "start")}
+    <path d="M230,80 Q400,60 560,80" stroke="${SVG_SOFT}" stroke-width="7" fill="none"/>
+    <path d="M225,120 Q400,100 565,120" stroke="${SVG_SOFT}" stroke-width="7" fill="none"/>
+    <path d="M220,160 Q400,140 570,160" stroke="${SVG_SOFT}" stroke-width="7" fill="none"/>
+    <circle cx="520" cy="126" r="4" fill="${SVG_RED}"/>
+    <circle cx="540" cy="125" r="4" fill="${SVG_RED}"/>
+    ${lbl(575, 132, "Bundle / الحزمة الوعائية", "start")}
+    <line x1="330" y1="200" x2="392" y2="106" stroke="${SVG_TXT}" stroke-width="4"/>
+    <line x1="392" y1="106" x2="360" y2="52" stroke="${SVG_GREEN}" stroke-width="4"/>
+    <polygon points="360,52 355,66 368,62" fill="${SVG_GREEN}"/>
+    ${lbl(290, 60, "Tube to apex / الأنبوب نحو القمة", "start")}
+    ${lead(356, 58, 300, 56)}
+    ${lbl(320, 214, "Insert OVER the upper rib edge — never below / الإدخال فوق الحافة العلوية للضلع دائماً", "middle")}
+  `, { w: 640, h: 228 }),
+
+  "pneumothorax-needle": () => svgFrame(`
+    <line x1="60" y1="70" x2="580" y2="70" stroke="${SVG_SOFT}" stroke-width="9"/>
+    <line x1="60" y1="150" x2="580" y2="150" stroke="${SVG_SOFT}" stroke-width="9"/>
+    <circle cx="540" cy="178" r="5" fill="${SVG_RED}"/>
+    <circle cx="560" cy="177" r="5" fill="${SVG_RED}"/>
+    ${lbl(585, 182, "Bundle (inferior edge) / الحزمة أسفل الحافة", "start")}
+    <line x1="280" y1="205" x2="280" y2="118" stroke="${SVG_TXT}" stroke-width="3.5"/>
+    <rect x="275" y="88" width="10" height="34" rx="3" fill="rgba(52,211,153,.5)" stroke="${SVG_GREEN}" stroke-width="1.5"/>
+    ${lbl(300, 100, "14G cannula ≥ 8 cm / قسطرة 14G", "start")}
+    ${lead(287, 96, 295, 96)}
+    <polygon points="280,70 272,84 288,84" fill="${SVG_GREEN}"/>
+    <line x1="180" y1="52" x2="150" y2="52" stroke="${SVG_GREEN}" stroke-width="2"/>
+    <polygon points="148,52 158,47 158,57" fill="${SVG_GREEN}"/>
+    ${lbl(190, 48, "Air escapes / الهواء يخرج", "start")}
+    ${lbl(300, 210, "Entry OVER the upper edge of the lower rib — ICS4–5 AAL or ICS2 MCL / فوق الحافة العلوية للضلع الأدنى", "middle")}
+  `, { w: 640, h: 228 }),
+
+  "epidural-anesthesia": () => svgFrame(`
+    <line x1="40" y1="60" x2="620" y2="60" stroke="${SVG_SOFT}" stroke-width="2"/>
+    ${lbl(50, 56, "Skin / الجلد", "start")}
+    <polygon points="150,60 190,60 200,120 160,120" fill="rgba(56,189,248,.25)" stroke="${SVG_STROKE}" stroke-width="1.5"/>
+    <polygon points="190,120 230,120 240,180 200,180" fill="rgba(56,189,248,.25)" stroke="${SVG_STROKE}" stroke-width="1.5"/>
+    ${lbl(120, 110, "Spinous process", "end")}
+    ${lbl(120, 126, "الناتئ الشوكي", "end")}
+    <rect x="40" y="58" width="330" height="6" fill="rgba(148,163,184,.35)"/>
+    <rect x="205" y="62" width="30" height="56" fill="rgba(148,163,184,.25)"/>
+    <rect x="243" y="122" width="36" height="56" fill="rgba(148,163,184,.25)"/>
+    ${lbl(300, 88, "Interspinous / بين الشوكية", "start")}
+    <rect x="286" y="56" width="14" height="70" fill="rgba(245,158,11,.5)" stroke="${SVG_AMBER}" stroke-width="1.5"/>
+    ${lbl(240, 206, "Ligamentum flavum / الرباط الأصفر", "middle")}
+    ${lead(300, 200, 293, 130)}
+    <rect x="300" y="56" width="26" height="70" fill="rgba(52,211,153,.3)"/>
+    ${lbl(382, 90, "Epidural space / الحيز فوق الجافية", "start")}
+    ${lead(326, 90, 378, 86)}
+    <line x1="326" y1="56" x2="326" y2="126" stroke="#e2e8f0" stroke-width="2"/>
+    ${lbl(395, 118, "Dura / الجافية", "start")}
+    ${lead(328, 114, 390, 114)}
+    <line x1="560" y1="205" x2="332" y2="120" stroke="${SVG_TXT}" stroke-width="3"/>
+    <rect x="545" y="196" width="70" height="26" rx="5" fill="rgba(56,189,248,.2)" stroke="${SVG_STROKE}" stroke-width="1.5"/>
+    ${lbl(580, 214, "LOR", "middle")}
+    ${lbl(480, 228, "Tuohy 16–18G + LOR (saline) / تقنية فقدان المقاومة", "middle")}
+  `, { w: 640, h: 240 }),
+
+  "epidural-patch": () => svgFrame(`
+    <line x1="40" y1="60" x2="620" y2="60" stroke="${SVG_SOFT}" stroke-width="2"/>
+    <polygon points="150,60 190,60 200,120 160,120" fill="rgba(56,189,248,.25)" stroke="${SVG_STROKE}" stroke-width="1.5"/>
+    <polygon points="190,120 230,120 240,180 200,180" fill="rgba(56,189,248,.25)" stroke="${SVG_STROKE}" stroke-width="1.5"/>
+    <rect x="286" y="56" width="14" height="70" fill="rgba(245,158,11,.4)" stroke="${SVG_AMBER}" stroke-width="1.5"/>
+    <rect x="300" y="56" width="26" height="70" fill="rgba(239,68,68,.4)"/>
+    ${lbl(400, 88, "Autologous blood fills the space / الدم الذاتي يملأ الحيز", "start")}
+    ${lead(328, 84, 395, 84)}
+    <line x1="326" y1="56" x2="326" y2="126" stroke="#e2e8f0" stroke-width="2"/>
+    ${lbl(400, 112, "Dura sealed / سد الثقب", "start")}
+    ${lead(328, 108, 395, 108)}
+    <line x1="560" y1="205" x2="332" y2="120" stroke="${SVG_TXT}" stroke-width="3"/>
+    <rect x="545" y="196" width="80" height="26" rx="5" fill="rgba(239,68,68,.25)" stroke="${SVG_RED}" stroke-width="1.5"/>
+    ${lbl(585, 214, "15–20 mL", "middle")}
+    ${lbl(420, 232, "Same level or one below the puncture / نفس مستوى الثقب أو أدنى بمستوى", "middle")}
+  `, { w: 640, h: 240 }),
+
+  "arterial-line": () => svgFrame(`
+    <rect x="120" y="50" width="150" height="90" rx="8" fill="rgba(148,163,184,.25)" stroke="${SVG_SOFT}" stroke-width="1.5"/>
+    ${lbl(195, 100, "Radius / الكعبرية العظمية", "middle")}
+    <rect x="390" y="50" width="140" height="90" rx="8" fill="rgba(148,163,184,.25)" stroke="${SVG_SOFT}" stroke-width="1.5"/>
+    ${lbl(460, 100, "Ulna / الزندية", "middle")}
+    <circle cx="330" cy="95" r="16" fill="rgba(239,68,68,.45)" stroke="${SVG_RED}" stroke-width="2"/>
+    ${lbl(330, 140, "Radial artery / الشريان الكعبري", "middle")}
+    <line x1="330" y1="200" x2="330" y2="102" stroke="${SVG_TXT}" stroke-width="0"/>
+    <line x1="296" y1="196" x2="324" y2="106" stroke="${SVG_TXT}" stroke-width="3"/>
+    <rect x="291" y="86" width="9" height="24" rx="3" fill="rgba(52,211,153,.5)" stroke="${SVG_GREEN}" stroke-width="1.5"/>
+    ${lbl(255, 82, "20G, 30–45° / زاوية", "end")}
+    ${lbl(320, 214, "Between FCU... / بين وتر الزنادية الكابية والعضدية الكعبرية", "middle")}
+    ${lbl(320, 230, "Transducer zeroed at phlebostatic axis (ICS4) — 300 mmHg bag / تصفير على المحور الفلبوستاتيكي", "middle")}
+  `, { w: 640, h: 242 }),
+
+  "central-venous-line": () => svgFrame(`
+    <line x1="320" y1="30" x2="320" y2="150" stroke="${SVG_SOFT}" stroke-width="2" stroke-dasharray="5 5"/>
+    ${lbl(320, 24, "Midline / خط الوسط", "middle")}
+    <rect x="296" y="40" width="48" height="12" rx="3" fill="rgba(56,189,248,.15)" stroke="${SVG_STROKE}" stroke-width="1"/>
+    <rect x="296" y="58" width="48" height="12" rx="3" fill="rgba(56,189,248,.15)" stroke="${SVG_STROKE}" stroke-width="1"/>
+    ${lbl(320, 90, "Trachea / الرغامى", "middle")}
+    <circle cx="245" cy="86" r="26" fill="rgba(239,68,68,.35)" stroke="${SVG_RED}" stroke-width="2"/>
+    ${lbl(245, 130, "Carotid / السباتي", "middle")}
+    <circle cx="395" cy="82" r="32" fill="rgba(56,189,248,.3)" stroke="${SVG_STROKE}" stroke-width="2"/>
+    ${lbl(395, 132, "IJ vein / الوداجي الداخلية", "middle")}
+    <line x1="470" y1="150" x2="404" y2="92" stroke="${SVG_TXT}" stroke-width="2.5"/>
+    <line x1="395" y1="82" x2="395" y2="180" stroke="${SVG_GREEN}" stroke-width="2" stroke-dasharray="4 4"/>
+    ${lbl(470, 158, "Needle + wire / الإبرة والسلك", "start")}
+    ${lbl(440, 196, "Wire → SVC / CAJ — never force / السلك بلا مقاومة", "start")}
+    ${lbl(180, 200, "Trendelenburg + head < 30° / وضعية مائلة", "start")}
+  `, { w: 640, h: 216 })
+};
+/* ============ i18n UI STRINGS ============ */
+const U = {
+  appTitle: { ar: "دليل التخدير التفاعلي (أوف لاين)", en: "Anesthesia Offline Playbook" },
+  appSub: { ar: "تخزين محلي كامل • بدون إنترنت • للتدريب والمراجعة السريرية", en: "Fully local • Works offline • For training & clinical review" },
+  searchPh: { ar: "بحث: CVC، Tuohy، استرواح، FONA...", en: "Search: CVC, Tuohy, pneumothorax, FONA..." },
+  orBtn: { ar: "وضع الغرفة (OR Mode)", en: "OR Mode" },
+  printBtn: { ar: "طباعة الإجراء", en: "Print procedure" },
+  exportBtn: { ar: "تصدير JSON", en: "Export JSON" },
+  resetBtn: { ar: "تصفير القوائم", en: "Reset checklists" },
+  statusTitle: { ar: "حالة العمل بلا اتصال", en: "Offline status" },
+  statusBody: {
+    ar: "ملف واحد مستقل يعمل بفتحه مباشرة من القرص (file://) — لا حاجة لإنترنت إطلاقاً. تقدم القوائم ومؤقتاتك محفوظة محلياً في هذا المتصفح.",
+    en: "A single self-contained file that opens directly from disk (file://) — no internet needed at all. Checklist progress and timers are stored locally in this browser."
+  },
+  footNote: { ar: "تأكيد المراجعة البشرية والبروتوكول المحلي إلزامي قبل التطبيق السريري", en: "Local protocol & human verification are mandatory before clinical use" },
+  confirmReset: { ar: "هل تريد تصفير كل القوائم التفاعلية؟ لا يمكن التراجع.", en: "Reset all interactive checklists? This cannot be undone." },
+  confirmExport: { ar: "تصدير البيانات والتقدم الحالي؟", en: "Export data and current progress?" },
+  sec: {
+    overview: { ar: "الإجراء في سطرين", en: "Overview" },
+    diagram: { ar: "تخطيط توضيحي مبسّط", en: "Simplified schematic" },
+    diagramNote: { ar: "تخطيط للاستدعاء الذهني السريع — ليس بديلاً عن التشريح الفعلي أو التصوير.", en: "For rapid mental recall — not a substitute for real anatomy or imaging." },
+    indications: { ar: "دواعي الإجراء", en: "Indications" },
+    contra: { ar: "الموانع", en: "Contraindications" },
+    abs: { ar: "موانع مطلقة", en: "Absolute contraindications" },
+    rel: { ar: "موانع نسبية", en: "Relative contraindications" },
+    anatomy: { ar: "التشريح والمعالم — بأهميتها السريرية", en: "Anatomy & landmarks — clinical relevance" },
+    equip: { ar: "الأدوات والتحضير", en: "Equipment & setup" },
+    numbers: { ar: "أرقام وحدود يجب حفظها", en: "Key numbers & thresholds" },
+    numbersCol: { ar: "المعيار", en: "Item" },
+    numbersVal: { ar: "القيمة", en: "Value" },
+    numbersNote: { ar: "ملاحظة", en: "Note" },
+    steps: { ar: "الخطوات — قائمة تنفيذ تفاعلية", en: "Steps — interactive checklist" },
+    stepsHint: { ar: "التقدم يُحفظ تلقائياً على هذا الجهاز.", en: "Progress is saved automatically on this device." },
+    complica: { ar: "المضاعفات والتدبير", en: "Complications & management" },
+    red: { ar: "بطاقة الطوارئ — Red Flags", en: "Panic card — red flags" },
+    pearls: { ar: "ملاحظات الخبرة السريرية", en: "Clinical pearls" },
+    refs: { ar: "الأساس المرجعي", en: "Reference base" },
+    timer: { ar: "مؤقّت الإجراء", en: "Procedure timer" },
+    start: { ar: "ابدأ", en: "Start" },
+    pause: { ar: "إيقاف مؤقت", en: "Pause" },
+    zero: { ar: "تصفير", en: "Reset" },
+    done: { ar: "مكتمل", en: "done" },
+    noResults: { ar: "لا نتائج مطابقة — جرّب كلمة أخرى (عربي أو إنجليزي).", en: "No matches — try another keyword (Arabic or English)." },
+    savedSteps: { ar: "خطوات محفوظة", en: "Saved steps" }
+  }
+};
+
+/* ============ STATE ============ */
+const CHECKS_KEY = "anesthesia_checks_v1";
+const PREFS_KEY = "anesthesia_prefs_v1";
+function loadJSON(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v === null || v === undefined ? fallback : v; }
+  catch (e) { return fallback; }
+}
+let state = {
+  lang: "ar",
+  orMode: false,
+  query: "",
+  activeId: null,
+  checks: loadJSON(CHECKS_KEY, {}),
+  timers: {}
+};
+(function initPrefs() {
+  const p = loadJSON(PREFS_KEY, {});
+  if (p && (p.lang === "ar" || p.lang === "en")) state.lang = p.lang;
+  if (p && p.orMode) state.orMode = true;
+})();
+function savePrefs() {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: state.lang, orMode: state.orMode })); } catch (e) {}
+}
+function saveChecks() {
+  try { localStorage.setItem(CHECKS_KEY, JSON.stringify(state.checks)); } catch (e) {}
+}
+
+/* ============ HELPERS ============ */
+function T(o) {
+  if (o === null || o === undefined) return "";
+  if (typeof o === "string") return o;
+  return o[state.lang] !== undefined ? o[state.lang] : (o.ar || o.en || "");
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function li(arr) {
+  return (arr || []).map(x => "<li>" + esc(T(x)) + "</li>").join("");
+}
+function fmtTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return m + ":" + s;
+}
+function getTimer(id) {
+  if (!state.timers[id]) state.timers[id] = { sec: 0, running: false, iv: null };
+  return state.timers[id];
+}
+function countDone(pid) {
+  const c = state.checks[pid] || {};
+  const proc = DATA.find(p => p.id === pid);
+  const n = proc ? proc.steps.length : 0;
+  let k = 0;
+  for (const key in c) { if (c[key]) k++; }
+  return { done: k, total: n };
+}
+
+/* ============ RENDER: SIDEBAR ============ */
+function matches(p) {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  const hay = [T(p.t), T(p.cat), (p.kw || []).join(" ")].join(" ").toLowerCase();
+  return hay.indexOf(q) !== -1;
+}
+function renderSidebar() {
+  const list = DATA.filter(matches);
+  const items = list.map(p => {
+    const c = countDone(p.id);
+    return '<button class="proc-btn ' + (p.id === state.activeId ? "active" : "") + '" data-action="proc" data-id="' + p.id + '">' +
+      '<span><b>' + esc(T(p.t)) + "</b><small>" + esc(T(p.cat)) + "</small></span>" +
+      '<span class="badge">' + c.done + "/" + c.total + "</span>" +
+      "</button>";
+  }).join("");
+  const noRes = list.length === 0 ? '<div class="card"><div class="disclaimer">' + esc(U.sec.noResults[state.lang]) + "</div></div>" : "";
+  const saved = Object.keys(state.checks).reduce((acc, pid) => {
+    const c = countDone(pid); return acc + c.done;
+  }, 0);
+  const status =
+    '<div class="card" style="margin-top:12px;">' +
+    "<h3>" + esc(U.statusTitle[state.lang]) + "</h3>" +
+    '<div id="offlineStatus" class="disclaimer">' + esc(U.statusBody[state.lang]) + "</div>" +
+    '<div class="disclaimer" style="margin-top:8px;">' + esc(U.sec.savedSteps[state.lang]) + ": <b>" + saved + "</b></div>" +
+    "</div>";
+  document.getElementById("sideNav").innerHTML = items + noRes + status;
+}
+
+/* ============ RENDER: MAIN ============ */
+function renderMain() {
+  const p = DATA.find(x => x.id === state.activeId) || DATA[0];
+  const c = countDone(p.id);
+  const lang = state.lang;
+  const timer = getTimer(p.id);
+  const compItems = (p.complica || []).map(x =>
+    '<div class="comp-item"><b>' + esc(T(x.n)) + '</b><span class="freq">' + esc(T(x.f)) + "</span>" +
+    '<span class="mgmt">' + esc(T(x.m)) + "</span></div>"
+  ).join("");
+  const numsRows = (p.numbers || []).map(x =>
+    "<tr><td>" + esc(T(x.k)) + "</td><td><b>" + esc(T(x.v)) + "</b></td><td>" + esc(T(x.n)) + "</td></tr>"
+  ).join("");
+  const stepsHtml = (p.steps || []).map((s, i) => {
+    const checked = !!(state.checks[p.id] && state.checks[p.id][i]);
+    return '<li class="step ' + (checked ? "done" : "") + '">' +
+      '<input type="checkbox" data-step="' + i + '" data-proc="' + p.id + '" ' + (checked ? "checked" : "") + "/>" +
+      '<span class="step-num">' + (i + 1) + "</span>" +
+      '<span class="step-body"><strong>' + esc(T(s.t)) + "</strong><span>" + esc(T(s.d)) + "</span></span>" +
+      "</li>";
+  }).join("");
+
+  const svgStr = SVGS[p.id] ? SVGS[p.id]() : "";
+
+  document.getElementById("mainView").innerHTML =
+    '<h2 class="ptitle">' + esc(T(p.t)) + "</h2>" +
+    '<div class="cat-line">' +
+      '<span class="chip">' + esc(T(p.cat)) + "</span>" +
+      '<span class="chip ok">' + c.done + "/" + c.total + " " + esc(U.sec.done[lang]) + "</span>" +
+      '<span class="chip warn">Offline • LocalStorage</span>' +
+    "</div>" +
+    '<div class="actions-row no-print">' +
+      '<div class="timer-box">' +
+        '<button data-action="timer-toggle" id="timerToggleBtn" class="primary">' + (timer.running ? esc(U.sec.pause[lang]) : esc(U.sec.start[lang])) + "</button>" +
+        '<button data-action="timer-reset">' + esc(U.sec.zero[lang]) + "</button>" +
+        '<span class="timer-readout" id="timerReadout">' + fmtTime(timer.sec) + "</span>" +
+        "<span class=\"disclaimer\">" + esc(U.sec.timer[lang]) + "</span>" +
+      "</div>" +
+    "</div>" +
+    '<div class="card"><h3>' + esc(U.sec.overview[lang]) + "</h3><p style=\"margin:0\">" + esc(T(p.overview)) + "</p></div>" +
+    (svgStr ? '<div class="card"><h3>' + esc(U.sec.diagram[lang]) + "</h3><div class=\"svg-wrap\">" + svgStr + "</div><div class=\"diagram-cap\">" + esc(U.sec.diagramNote[lang]) + "</div></div>" : "") +
+    '<div class="grid-2">' +
+      '<div class="card"><h3>' + esc(U.sec.indications[lang]) + '</h3><ul class="meta-list">' + li(T(p.indications)) + "</ul></div>" +
+      '<div class="card"><h3>' + esc(U.sec.contra[lang]) + "</h3>" +
+        '<div class="abs"><b>' + esc(U.sec.abs[lang]) + "</b><ul class=\"meta-list\">" + li(T(p.contra.abs)) + "</ul></div>" +
+        '<div class="rel" style="margin-top:10px"><b>' + esc(U.sec.rel[lang]) + "</b><ul class=\"meta-list\">" + li(T(p.contra.rel)) + "</ul></div>" +
+      "</div>" +
+      '<div class="card"><h3>' + esc(U.sec.anatomy[lang]) + '</h3><ul class="meta-list">' + li(T(p.anatomy)) + "</ul></div>" +
+      '<div class="card"><h3>' + esc(U.sec.equip[lang]) + '</h3><ul class="meta-list">' + li(T(p.equip)) + "</ul></div>" +
+    "</div>" +
+    '<div class="card"><h3>' + esc(U.sec.numbers[lang]) + "</h3>" +
+      '<table class="nums"><thead><tr><th>' + esc(U.sec.numbersCol[lang]) + "</th><th>" + esc(U.sec.numbersVal[lang]) + "</th><th>" + esc(U.sec.numbersNote[lang]) + "</th></tr></thead><tbody>" + numsRows + "</tbody></table></div>" +
+    '<div class="card"><h3>' + esc(U.sec.steps[lang]) + "</h3><p class=\"hint-sub\">" + esc(U.sec.stepsHint[lang]) + "</p>" +
+      '<ul class="steps-list">' + stepsHtml + "</ul></div>" +
+    '<div class="card"><h3>' + esc(U.sec.complica[lang]) + "</h3>" + compItems + "</div>" +
+    '<div class="card warn"><h3>' + esc(U.sec.red[lang]) + "</h3><p style=\"margin:0\">" + esc(T(p.red)) + "</p></div>" +
+    '<div class="grid-2">' +
+      '<div class="card"><h3>' + esc(U.sec.pearls[lang]) + '</h3><ul class="meta-list">' + li(T(p.pearls)) + "</ul></div>" +
+      '<div class="card"><h3>' + esc(U.sec.refs[lang]) + '<span class="disclaimer" style="display:block;margin-top:8px">' + esc(T(p.refs)) + "</span></h3></div>" +
+    "</div>";
+}
+
+function render() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+  document.body.classList.toggle("or-mode", state.orMode);
+  document.getElementById("appTitle").textContent = T(U.appTitle);
+  document.getElementById("appSub").textContent = T(U.appSub);
+  document.getElementById("searchInput").placeholder = T(U.searchPh);
+  document.getElementById("orBtn").textContent = T(U.orBtn);
+  document.getElementById("printBtn").textContent = T(U.printBtn);
+  document.getElementById("exportBtn").textContent = T(U.exportBtn);
+  document.getElementById("resetBtn").textContent = T(U.resetBtn);
+  document.getElementById("footNote").textContent = T(U.footNote);
+  renderSidebar();
+  renderMain();
+}
+
+/* ============ TIMER ============ */
+function timerToggle() {
+  const t = getTimer(state.activeId);
+  if (t.running) { clearInterval(t.iv); t.running = false; }
+  else {
+    t.running = true;
+    t.iv = setInterval(function () {
+      t.sec++;
+      const el = document.getElementById("timerReadout");
+      if (el) el.textContent = fmtTime(t.sec);
+    }, 1000);
+  }
+  render();
+}
+function timerReset() {
+  const t = getTimer(state.activeId);
+  clearInterval(t.iv);
+  t.running = false; t.sec = 0;
+  render();
+}
+
+/* ============ ACTIONS ============ */
+function setProc(id) {
+  if (!DATA.some(p => p.id === id)) return;
+  state.activeId = id;
+  try { location.hash = id; } catch (e) {}
+  render();
+  window.scrollTo(0, 0);
+}
+function toggleLang() {
+  state.lang = state.lang === "ar" ? "en" : "ar";
+  savePrefs(); render();
+}
+function toggleORMode() {
+  state.orMode = !state.orMode;
+  savePrefs(); render();
+}
+function resetChecks() {
+  if (confirm(U.confirmReset[state.lang])) {
+    state.checks = {};
+    saveChecks(); render();
+  }
+}
+function exportJSON() {
+  const payload = { exportedAt: new Date().toISOString(), lang: state.lang, procedures: DATA, checks: state.checks };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "anesthesia-offline-playbook.json";
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
+
+/* ============ EVENTS (delegation) ============ */
+document.addEventListener("click", function (e) {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const a = el.dataset.action;
+  if (a === "proc") setProc(el.dataset.id);
+  else if (a === "lang") toggleLang();
+  else if (a === "or") toggleORMode();
+  else if (a === "export") exportJSON();
+  else if (a === "reset") resetChecks();
+  else if (a === "print") window.print();
+  else if (a === "timer-toggle") timerToggle();
+  else if (a === "timer-reset") timerReset();
+});
+document.addEventListener("change", function (e) {
+  const cb = e.target;
+  if (!cb.matches('input[type="checkbox"][data-step]')) return;
+  const pid = cb.dataset.proc;
+  const idx = cb.dataset.step;
+  state.checks[pid] = state.checks[pid] || {};
+  if (cb.checked) state.checks[pid][idx] = 1;
+  else delete state.checks[pid][idx];
+  saveChecks();
+  cb.closest(".step").classList.toggle("done", cb.checked);
+  const c = countDone(pid);
+  const badge = document.querySelector('.proc-btn[data-id="' + pid + '"] .badge');
+  if (badge) badge.textContent = c.done + "/" + c.total;
+  const chip = document.querySelector(".cat-line .chip.ok");
+  if (chip && pid === state.activeId) chip.textContent = c.done + "/" + c.total + " " + U.sec.done[state.lang];
+  const saved = Object.keys(state.checks).reduce(function (acc, k) { return acc + countDone(k).done; }, 0);
+  const savedEl = document.getElementById("offlineStatus");
+  if (savedEl && savedEl.parentElement) {
+    const b = savedEl.parentElement.querySelector(".disclaimer b");
+    if (b) b.textContent = saved;
+  }
+});
+document.addEventListener("input", function (e) {
+  if (e.target.id === "searchInput") { state.query = e.target.value; renderSidebar(); }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.target.id === "searchInput" && e.key === "Enter") {
+    const first = DATA.filter(matches)[0];
+    if (first) setProc(first.id);
+  }
+});
+
+/* ============ INIT ============ */
+(function init() {
+  let start = DATA[0].id;
+  try {
+    const h = (location.hash || "").replace("#", "");
+    if (h && DATA.some(p => p.id === h)) start = h;
+  } catch (e) {}
+  state.activeId = start;
+  render();
+})();
+  </script>
+</body>
+</html>
